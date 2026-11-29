@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SidebarComponent } from '../sidebar/sidebar';
+import { CLAVE_COLAPSO_SIDEBAR, SidebarComponent } from '../sidebar/sidebar';
 
 @Component({
   selector: 'app-alumno-layout',
@@ -11,4 +11,17 @@ import { SidebarComponent } from '../sidebar/sidebar';
 })
 export class AlumnoLayoutComponent {
 
+  sidebarColapsado = false;
+
+  constructor() {
+    try {
+      this.sidebarColapsado = localStorage.getItem(CLAVE_COLAPSO_SIDEBAR) === 'true';
+    } catch {
+      this.sidebarColapsado = false;
+    }
+  }
+
+  alCambiarColapso(colapsado: boolean): void {
+    this.sidebarColapsado = colapsado;
+  }
 }

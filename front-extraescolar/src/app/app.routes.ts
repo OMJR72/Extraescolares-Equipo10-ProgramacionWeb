@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-
   {
     path: 'login',
     loadComponent: () =>
@@ -34,28 +33,24 @@ export const routes: Routes = [
             .then(m => m.Actividades)
       },
       {
-        path: 'grupo',
-        loadComponent: () =>
-          import('./pages/Alumno/mi-grupo/mi-grupo')
-            .then(m => m.MiGrupo)
-      },
-      {
         path: 'mi-grupo',
         loadComponent: () =>
           import('./pages/Alumno/mi-grupo/mi-grupo')
             .then(m => m.MiGrupo)
       },
       {
-        path: 'perfil',
-        loadComponent: () =>
-          import('./pages/Alumno/mi-perfil/mi-perfil')
-            .then(m => m.MiPerfil)
+        path: 'grupo',
+        redirectTo: 'mi-grupo'
       },
       {
         path: 'mi-perfil',
         loadComponent: () =>
           import('./pages/Alumno/mi-perfil/mi-perfil')
             .then(m => m.MiPerfil)
+      },
+      {
+        path: 'perfil',
+        redirectTo: 'mi-perfil'
       },
       {
         path: 'editar-informacion',
@@ -85,6 +80,158 @@ export const routes: Routes = [
   },
 
   {
+    path: 'administrador',
+    children: [
+      {
+        path: '',
+        redirectTo: 'inicio',
+        pathMatch: 'full'
+      },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/Administrador/administrar-usuario/administrar-usuario')
+            .then(m => m.AdministrarUsuario)
+      },
+      {
+        path: 'administrar-usuario',
+        loadComponent: () =>
+          import('./pages/Administrador/administrar-usuario/administrar-usuario')
+            .then(m => m.AdministrarUsuario)
+      },
+      {
+        path: 'registrar-usuario',
+        loadComponent: () =>
+          import('./pages/Administrador/registrar-usuario/registrar-usuario')
+            .then(m => m.RegistrarUsuario)
+      },
+      {
+        path: 'editar-usuario',
+        loadComponent: () =>
+          import('./pages/Administrador/editar-usuario/editar-usuario')
+            .then(m => m.EditarUsuario)
+      },
+      {
+        path: 'editar-usuario/:id',
+        loadComponent: () =>
+          import('./pages/Administrador/editar-usuario/editar-usuario')
+            .then(m => m.EditarUsuario)
+      },
+      {
+        path: 'administrar-actividades',
+        loadComponent: () =>
+          import('./pages/Administrador/administrar-actividades/administrar-actividades')
+            .then(m => m.AdministrarActividades)
+      },
+      {
+        path: 'actividades-academicas',
+        loadComponent: () =>
+          import('./pages/Administrador/actividades-academicas/actividades-academicas')
+            .then(m => m.ActividadesAcademicas)
+      },
+      {
+        path: 'actividades-culturales',
+        loadComponent: () =>
+          import('./pages/Administrador/actividades-culturales/actividades-culturales')
+            .then(m => m.ActividadesCulturales)
+      },
+      {
+        path: 'actividades-deportivas',
+        loadComponent: () =>
+          import('./pages/Administrador/actividades-deportivas/actividades-deportivas')
+            .then(m => m.ActividadesDeportivas)
+      },
+      {
+        path: 'actividades/:categoria/:actividadId/grupos',
+        loadComponent: () =>
+          import('./pages/Administrador/grupos-actividad/grupos-actividad')
+            .then(m => m.GruposActividad)
+      },
+      {
+        path: 'actividades/:categoria/:actividadId/grupos/:grupoId',
+        loadComponent: () =>
+          import('./pages/Administrador/informacion-grupo/informacion-grupo')
+            .then(m => m.InformacionGrupo)
+      },
+      {
+        path: 'informacion-grupo',
+        loadComponent: () =>
+          import('./pages/Administrador/informacion-grupo/informacion-grupo')
+            .then(m => m.InformacionGrupo)
+      }
+    ]
+  },
+
+  {
+    path: 'encargado',
+    children: [
+      {
+        path: '',
+        redirectTo: 'inicio',
+        pathMatch: 'full'
+      },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/Encargado/bienvenido/bienvenido')
+            .then(m => m.Bienvenido)
+      },
+      {
+        path: 'bienvenido',
+        redirectTo: 'inicio'
+      },
+      {
+        path: 'mis-grupos',
+        loadComponent: () =>
+          import('./pages/Encargado/mis-grupos/mis-grupos')
+            .then(m => m.MisGrupos)
+      },
+      {
+        path: 'info-grupo',
+        loadComponent: () =>
+          import('./pages/Encargado/info-grupo/info-grupo')
+            .then(m => m.InfoGrupo)
+      },
+      {
+        path: 'mi-perfil',
+        loadComponent: () =>
+          import('./pages/Encargado/mi-perfil/mi-perfil')
+            .then(m => m.MiPerfil)
+      },
+      {
+        path: 'editar-informacion',
+        loadComponent: () =>
+          import('./pages/Encargado/editar-informacion/editar-informacion')
+            .then(m => m.EditarInformacion)
+      },
+      {
+        path: 'cambiar-contrasena',
+        loadComponent: () =>
+          import('./pages/Encargado/cambiar-contrasena/cambiar-contrasena')
+            .then(m => m.CambiarContrasena)
+      },
+      {
+        path: 'editar-foto',
+        loadComponent: () =>
+          import('./pages/Encargado/editar-foto/editar-foto')
+            .then(m => m.EditarFoto)
+      },
+      {
+        path: 'foro',
+        loadComponent: () =>
+          import('./pages/Encargado/foro/foro')
+            .then(m => m.Foro)
+      },
+      {
+        path: 'recuperar-contrasena',
+        loadComponent: () =>
+          import('./pages/Encargado/recuperar-contrasena/recuperar-contrasena')
+            .then(m => m.RecuperarContrasena)
+      }
+    ]
+  },
+
+  {
     path: 'admin/inicio-sesion',
     redirectTo: 'login',
     pathMatch: 'full'
@@ -95,58 +242,17 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
-  path: 'admin/administrar-usuario',
-  loadComponent: () =>
-    import('./pages/Administrador/administrar-usuario/administrar-usuario')
-      .then(m => m.AdministrarUsuario)
-},
-{
-  path: 'admin/registrar-usuario',
-  loadComponent: () =>
-    import('./pages/Administrador/registrar-usuario/registrar-usuario')
-      .then(m => m.RegistrarUsuario)
-},
-{
-  path: 'admin/editar-usuario',
-  loadComponent: () =>
-    import('./pages/Administrador/editar-usuario/editar-usuario')
-      .then(m => m.EditarUsuario)
-},
-{
-  path: 'admin/administrar-actividades',
-  loadComponent: () =>
-    import('./pages/Administrador/administrar-actividades/administrar-actividades')
-      .then(m => m.AdministrarActividades)
-},
-{
-  path: 'admin/actividades-academicas',
-  loadComponent: () =>
-    import('./pages/Administrador/actividades-academicas/actividades-academicas')
-      .then(m => m.ActividadesAcademicas)
-},
-{
-  path: 'admin/actividades-culturales',
-  loadComponent: () =>
-    import('./pages/Administrador/actividades-culturales/actividades-culturales')
-      .then(m => m.ActividadesCulturales)
-},
-{
-  path: 'admin/actividades-deportivas',
-  loadComponent: () =>
-    import('./pages/Administrador/actividades-deportivas/actividades-deportivas')
-      .then(m => m.ActividadesDeportivas)
-},
-{
-  path: 'actividades/:categoria/:actividadId/grupos',
-  loadComponent: () =>
-    import('./pages/Administrador/grupos-actividad/grupos-actividad').then(m => m.GruposActividad),
-},
-{
-  path: 'admin/informacion-grupo',
-  loadComponent: () =>
-    import('./pages/Administrador/informacion-grupo/informacion-grupo')
-      .then(m => m.InformacionGrupo)
-},
+    path: 'admin/:pagina',
+    redirectTo: 'administrador/:pagina'
+  },
+  {
+    path: 'actividades/:categoria/:actividadId/grupos/:grupoId',
+    redirectTo: 'administrador/actividades/:categoria/:actividadId/grupos/:grupoId'
+  },
+  {
+    path: 'actividades/:categoria/:actividadId/grupos',
+    redirectTo: 'administrador/actividades/:categoria/:actividadId/grupos'
+  },
 
   {
     path: '',

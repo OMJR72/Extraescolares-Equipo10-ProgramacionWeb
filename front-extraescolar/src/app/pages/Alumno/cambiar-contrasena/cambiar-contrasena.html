@@ -7,6 +7,20 @@
 
   <form class="form-card" #passwordForm="ngForm" (ngSubmit)="guardar()" novalidate>
     <div class="campo">
+      <label for="actual">Contraseña actual</label>
+      <input
+        id="actual"
+        name="actual"
+        type="password"
+        [(ngModel)]="contrasenaActual"
+        #actual="ngModel"
+        required>
+      <p class="error" *ngIf="actual.invalid && (actual.dirty || actual.touched)">
+        Ingresa tu contraseña actual.
+      </p>
+    </div>
+
+    <div class="campo">
       <label for="nueva">Nueva contraseña</label>
       <input
         id="nueva"
@@ -33,7 +47,9 @@
 
     <p class="error" *ngIf="error">{{ error }}</p>
 
-    <button type="submit" class="guardar" [disabled]="passwordForm.invalid">Guardar</button>
+    <button type="submit" class="guardar" [disabled]="passwordForm.invalid || guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
 
     <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
   </form>

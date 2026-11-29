@@ -1,0 +1,6 @@
+<div class="layout">
+  <app-sidebar-admin (colapsadoChange)="alCambiarColapso($event)"></app-sidebar-admin>
+  <main class="contenido" [class.contenido--collapsed]="sidebarColapsado">
+    <ng-content></ng-content>
+  </main>
+</div>

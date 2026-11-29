@@ -1,94 +1,77 @@
-<div class="layout">
-  <!-- Barra lateral -->
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand__logo" src="logo.png" alt="Logo Complementarias" />
-      <span class="brand__name">Complementarias</span>
-    </div>
-
-    <nav class="menu" aria-label="Menú principal">
-      <p class="menu__title">Menu Principal</p>
-
-      <a class="menu__item" href="#">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 11h2v9h5v-6h4v6h5v-9h2z" /></svg>
-        <span>Inicio</span>
-      </a>
-
-      <a class="menu__item" href="#">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="3" />
-          <circle cx="5" cy="10" r="2" />
-          <circle cx="19" cy="10" r="2" />
-          <path d="M12 12c-3 0-5 1.6-5 3.5V18h10v-2.5C17 13.6 15 12 12 12zM5 13c-2 0-3.5 1-3.5 2.5V17H5v-2c0-.7.3-1.4.8-2zM19 13c-.5 0-1 .1-1.4.3.5.6.9 1.1.9 1.7v2h3.5v-1.5C22 14 20.5 13 19 13z" />
-        </svg>
-        <span>Mis Grupos</span>
-      </a>
-
-      <a class="menu__item menu__item--active" href="#" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
-          <circle cx="12" cy="10" r="3" />
-          <path d="M6.5 18c1-2.5 3-3.5 5.5-3.5s4.5 1 5.5 3.5c-1.5 1.5-3.4 2.3-5.5 2.3S8 19.5 6.5 18z" />
-        </svg>
-        <span>Mi Perfil</span>
-      </a>
-
-      <a class="menu__item" href="#">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12a8 8 0 1 1 3 6.2L3 20l1.5-4A8 8 0 0 1 4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-        </svg>
-        <span>Foro</span>
-      </a>
-
-      <hr class="menu__divider" />
-    </nav>
-
-    <button class="logout" type="button" (click)="cerrarSesion()">
-      <span>CERRAR<br />SESIÓN</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="9" y="2" width="13" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
-        <path d="M2 12h12M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
-  </aside>
-
-  <!-- Contenido principal -->
-  <main class="content">
-    <header class="content__header">
-      <button class="back" type="button" aria-label="Regresar" (click)="regresar()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-      <h1 class="title">Editar Información Adicional</h1>
+<app-encargado-layout>
+  <section class="page">
+    <header class="page-header">
+      <div class="cabecera">
+        <button class="ui-btn ui-btn--ghost volver" type="button" aria-label="Regresar" (click)="regresar()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div>
+          <h1>Editar información adicional</h1>
+          @if (error) {
+            <p class="error" role="alert">{{ error }}</p>
+          } @else {
+            <p>{{ cargando ? 'Cargando información...' : 'Actualiza tus datos de contacto complementarios.' }}</p>
+          }
+        </div>
+      </div>
     </header>
 
-    <form class="form" [formGroup]="infoForm" (ngSubmit)="onSubmit()" novalidate>
-      <div class="form__fields">
-        <div class="field">
-          <label for="telefono">Teléfono:</label>
-          <input id="telefono" type="tel" formControlName="telefono" autocomplete="tel" inputmode="numeric" />
+    <form class="formulario ui-card" [formGroup]="infoForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <div class="entrada">
+            <span aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 3h4l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 3-2z"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <input id="telefono" class="ui-input" type="tel" formControlName="telefono" autocomplete="tel"
+              inputmode="numeric" placeholder="10 dígitos">
+          </div>
           @if (telefono.invalid && telefono.touched) {
-            <p class="field__error" role="alert">Ingresa un teléfono de 10 dígitos.</p>
+            <p class="error" role="alert">Ingresa un teléfono de 10 dígitos.</p>
           }
         </div>
 
-        <div class="field">
-          <label for="correoAdicional">Correo Adicional:</label>
-          <input id="correoAdicional" type="email" formControlName="correoAdicional" autocomplete="email" />
+        <div class="campo">
+          <label for="correoAdicional">Correo adicional</label>
+          <div class="entrada">
+            <span aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input id="correoAdicional" class="ui-input" type="email" formControlName="correoAdicional"
+              autocomplete="email" placeholder="correo@ejemplo.com">
+          </div>
           @if (correoAdicional.invalid && correoAdicional.touched) {
-            <p class="field__error" role="alert">Ingresa un correo válido.</p>
+            <p class="error" role="alert">Ingresa un correo válido.</p>
           }
         </div>
       </div>
 
-      <button class="btn" type="submit">
-        <span>Guardar</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-          <path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-        </svg>
-      </button>
+      @if (guardado) {
+        <p class="exito ui-badge ui-badge--success" role="status">Información guardada correctamente.</p>
+      }
+
+      <div class="acciones">
+        <button class="ui-btn ui-btn--primary" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linejoin="round" />
+          </svg>
+          Guardar cambios
+        </button>
+        <button class="ui-btn ui-btn--ghost" type="button" (click)="regresar()">Cancelar</button>
+      </div>
     </form>
-  </main>
-</div><p>editar-informacion works!</p>
+  </section>
+</app-encargado-layout>

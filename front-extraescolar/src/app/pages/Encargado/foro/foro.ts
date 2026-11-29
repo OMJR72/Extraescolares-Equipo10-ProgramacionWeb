@@ -1,6 +1,12 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { DatosService } from '../../../core/datos.service';
+import { GrupoVista, UsuarioApi } from '../../../core/models';
+import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
 
 interface Aviso {
   id: number;
@@ -11,32 +17,49 @@ interface Aviso {
 }
 
 @Component({
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, RouterLink, EncargadoLayoutComponent],
   selector: 'app-foro',
   styleUrl: './foro.css',
   templateUrl: './foro.html',
 })
 export class Foro {
+  private readonly auth = inject(AuthService);
+  private readonly datos = inject(DatosService);
+  private readonly api = inject(ApiService);
+
   mostrarModal = false;
   mostrarExito = false;
   mensajeExito = '';
 
   nuevoMensaje = '';
   imagenSeleccionada = false;
+  busqueda = '';
 
-  avisos: Aviso[] = [
-    {
-      id: 1,
-      autor: 'Joel Huiqui',
-      mensaje:
-        'Recordatorio del entrenamiento semanal en la cancha principal; favor de llegar quince minutos antes con uniforme completo.',
-      fechaHora: '12/02/26 13:45',
-    },
-  ];
+  avisos: Aviso[] = [];
+  grupos: GrupoVista[] = [];
+  cargando = true;
+  error = '';
+
+  private encargado: UsuarioApi | null = null;
+
+  constructor() {
+    this.cargarAvisos();
+  }
+
+  get avisosFiltrados(): Aviso[] {
+    const termino = this.busqueda.trim().toLowerCase();
+    if (!termino) {
+      return this.avisos;
+    }
+    return this.avisos.filter((aviso) =>
+      [aviso.autor, aviso.mensaje, aviso.fechaHora].some((valor) => valor.toLowerCase().includes(termino))
+    );
+  }
 
   abrirModal(): void {
     this.nuevoMensaje = '';
     this.imagenSeleccionada = false;
+    this.error = '';
     this.mostrarModal = true;
   }
 
@@ -53,31 +76,32 @@ export class Foro {
   }
 
   enviarAviso(): void {
-    const textoLimpio = this.nuevoMensaje.trim();
-    if (!textoLimpio) {
+    this.error = '';
+    const contenido = this.nuevoMensaje.trim();
+    if (!contenido) {
       return;
     }
 
-    const ahora = new Date();
-    const dia = String(ahora.getDate()).padStart(2, '0');
-    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-    const anio = String(ahora.getFullYear()).slice(-2);
-    const horas = String(ahora.getHours()).padStart(2, '0');
-    const minutos = String(ahora.getMinutes()).padStart(2, '0');
+    const primerGrupo = this.grupos[0];
+    if (!this.encargado || !primerGrupo) {
+      this.error = 'No tienes grupos asignados para publicar avisos.';
+      return;
+    }
 
-    this.avisos.unshift({
-      id: Date.now(),
-      autor: 'Coordinación Deportiva',
-      mensaje: textoLimpio,
-      fechaHora: `${dia}/${mes}/${anio} ${horas}:${minutos}`,
-      imagenAdjunta: this.imagenSeleccionada,
-    });
-
-    this.mostrarModal = false;
-    this.nuevoMensaje = '';
-    this.imagenSeleccionada = false;
-    this.mensajeExito = 'El aviso se ha publicado correctamente en el foro.';
-    this.mostrarExito = true;
+    this.datos
+      .crearMensaje({ contenido, idUsuario: this.encargado.idUsuario, idGrupo: primerGrupo.id })
+      .subscribe({
+        next: () => {
+          this.mostrarModal = false;
+          this.nuevoMensaje = '';
+          this.imagenSeleccionada = false;
+          this.busqueda = '';
+          this.cargarAvisos();
+          this.mensajeExito = 'El aviso se ha publicado correctamente en el foro.';
+          this.mostrarExito = true;
+        },
+        error: (error: unknown) => (this.error = this.api.mensaje(error)),
+      });
   }
 
   cerrarExito(): void {
@@ -85,18 +109,78 @@ export class Foro {
   }
 
   eliminarAviso(id: number): void {
-    this.avisos = this.avisos.filter((aviso) => aviso.id !== id);
-    this.mensajeExito = 'El aviso se ha eliminado correctamente.';
-    this.mostrarExito = true;
-  }
-
-  seleccionarSeccion(seccion: string): void {
-    this.mensajeExito = `Navegando a la sección "${seccion}".`;
-    this.mostrarExito = true;
+    this.error = '';
+    this.datos.eliminarMensaje(id).subscribe({
+      next: () => {
+        this.cargarAvisos();
+        this.mensajeExito = 'El aviso se ha eliminado correctamente.';
+        this.mostrarExito = true;
+      },
+      error: (error: unknown) => (this.error = this.api.mensaje(error)),
+    });
   }
 
   cerrarSesion(): void {
-    this.mensajeExito = 'Sesión cerrada correctamente.';
-    this.mostrarExito = true;
+    this.auth.logout();
+  }
+
+  private cargarAvisos(): void {
+    this.cargando = true;
+    this.error = '';
+
+    forkJoin([
+      this.auth.perfil('encargado'),
+      this.datos.grupos(),
+      this.datos.listarMensajes(),
+      this.datos.listarUsuarios(),
+    ])
+      .pipe(finalize(() => (this.cargando = false)))
+      .subscribe({
+        next: ([usuario, grupos, mensajes, usuarios]) => {
+          this.encargado = usuario;
+          this.grupos = grupos.filter((grupo) => grupo.idUsuario === usuario.idUsuario);
+          const idsGrupos = new Set(this.grupos.map((grupo) => grupo.id));
+          this.avisos = mensajes
+            .filter((mensaje) => idsGrupos.has(mensaje.idGrupo))
+            .sort(
+              (a, b) =>
+                new Date(b.fechaHora.replace(' ', 'T')).getTime() -
+                new Date(a.fechaHora.replace(' ', 'T')).getTime()
+            )
+            .map((mensaje) => ({
+              id: mensaje.idMensaje,
+              autor: this.nombreAutor(mensaje.idUsuario, usuarios),
+              mensaje: mensaje.contenido,
+              fechaHora: this.formatearFecha(mensaje.fechaHora),
+              imagenAdjunta: false,
+            }));
+        },
+        error: (error: unknown) => {
+          this.avisos = [];
+          this.grupos = [];
+          this.encargado = null;
+          this.error = this.api.mensaje(error);
+        },
+      });
+  }
+
+  private nombreAutor(idUsuario: number, usuarios: UsuarioApi[]): string {
+    const autor = usuarios.find((usuario) => usuario.idUsuario === idUsuario);
+    return autor
+      ? [autor.nombre, autor.apellidoP, autor.apellidoM].filter(Boolean).join(' ')
+      : 'Usuario desconocido';
+  }
+
+  private formatearFecha(fechaHora: string): string {
+    const fecha = new Date(fechaHora.replace(' ', 'T'));
+    if (Number.isNaN(fecha.getTime())) {
+      return fechaHora;
+    }
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const anio = String(fecha.getFullYear()).slice(-2);
+    const horas = String(fecha.getHours()).padStart(2, '0');
+    const minutos = String(fecha.getMinutes()).padStart(2, '0');
+    return `${dia}/${mes}/${anio} ${horas}:${minutos}`;
   }
 }

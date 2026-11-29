@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
 
 @Component({
   imports: [CommonModule, FormsModule],
@@ -9,14 +12,24 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './cambiar-contrasena.html',
 })
 export class CambiarContrasena {
+  private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
+
+  contrasenaActual = '';
   nuevaContrasena = '';
   confirmarContrasena = '';
   mensaje = '';
   error = '';
+  guardando = false;
 
   guardar(): void {
     this.mensaje = '';
     this.error = '';
+
+    if (!this.contrasenaActual) {
+      this.error = 'Ingresa tu contraseña actual.';
+      return;
+    }
 
     if (this.nuevaContrasena.length < 6) {
       this.error = 'La contraseña debe tener al menos 6 caracteres.';
@@ -28,8 +41,20 @@ export class CambiarContrasena {
       return;
     }
 
-    this.mensaje = 'Contraseña actualizada localmente (demo).';
-    this.nuevaContrasena = '';
-    this.confirmarContrasena = '';
+    this.guardando = true;
+    this.auth
+      .cambiarContrasena(this.contrasenaActual, this.nuevaContrasena)
+      .pipe(finalize(() => (this.guardando = false)))
+      .subscribe({
+        next: (respuesta) => {
+          this.mensaje = respuesta?.mensaje ?? 'Contraseña actualizada correctamente.';
+          this.contrasenaActual = '';
+          this.nuevaContrasena = '';
+          this.confirmarContrasena = '';
+        },
+        error: (error) => {
+          this.error = this.api.mensaje(error);
+        },
+      });
   }
 }

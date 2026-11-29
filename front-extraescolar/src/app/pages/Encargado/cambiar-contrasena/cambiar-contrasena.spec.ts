@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { CambiarContrasena } from './cambiar-contrasena';
 
 describe('CambiarContrasena', () => {
@@ -8,6 +9,7 @@ describe('CambiarContrasena', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CambiarContrasena],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambiarContrasena);

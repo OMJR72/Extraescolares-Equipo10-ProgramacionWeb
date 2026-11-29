@@ -1,6 +1,12 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { AdminLayoutComponent } from '../../../components/Administrador/admin-layout/admin-layout';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { DatosService } from '../../../core/datos.service';
+import { CarreraApi, InscripcionApi, UsuarioApi } from '../../../core/models';
 
 type Campo = 'todos' | 'nombre' | 'numeroControl' | 'carrera';
 type ModalActivo = 'inscribir' | 'encargado' | null;
@@ -20,7 +26,6 @@ interface Confirmacion {
   persona: Persona;
 }
 
-/** Lista con búsqueda, filtro por campo y paginación (reutilizada en la vista y en los 2 modales). */
 export class ListaPaginada {
   readonly tamanoPagina = 5;
   readonly campos: { valor: Campo; etiqueta: string }[] = [
@@ -63,7 +68,6 @@ export class ListaPaginada {
     return this.filtrados().slice(inicio, inicio + this.tamanoPagina);
   });
 
-  /** Números de página con "…" en los saltos (ej. 1 2 3 … 67 68). */
   paginas = computed<(number | '…')[]>(() => {
     const total = this.totalPaginas();
     const actual = this.paginaActual();
@@ -104,56 +108,29 @@ export class ListaPaginada {
 @Component({
   selector: 'app-informacion-grupo',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink],
+  imports: [NgTemplateOutlet, AdminLayoutComponent],
   templateUrl: './informacion-grupo.html',
   styleUrl: './informacion-grupo.css',
 })
-export class InformacionGrupo {
+export class InformacionGrupo implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly api = inject(ApiService);
+  private readonly datos = inject(DatosService);
+  private readonly auth = inject(AuthService);
 
-  // Parámetros de ruta: /actividades/:categoria/:actividadId/grupos/:grupoId
+  private inscripciones: InscripcionApi[] = [];
+
   readonly categoria = this.route.snapshot.paramMap.get('categoria') ?? '';
   readonly actividadId = this.route.snapshot.paramMap.get('actividadId') ?? '';
   readonly grupoId = this.route.snapshot.paramMap.get('grupoId') ?? '';
 
-  // TODO: cargar el grupo (clave y nombre de la actividad) desde el servicio HTTP con grupoId.
-  grupo = signal({ clave: '43SA', actividad: 'Natación' });
+  grupo = signal({ clave: '', actividad: '' });
+  estudiantes = signal<Persona[]>([]);
+  encargado = signal<Persona | null>(null);
 
-  // TODO: reemplazar los datos de ejemplo por los del servicio HTTP.
-  estudiantes = signal<Persona[]>(
-    this.crearAlumnos(['Ruben Doblas Gundersen', 'Ana Lucía Martínez Ruiz'], 1),
-  );
-  encargado = signal<Persona | null>({
-    id: 100,
-    nombre: 'Ruben Doblas Gundersen',
-    numeroControl: '23155776',
-    telefono: '9531670988',
-    email: 'ruben@itoxaca.edu.mx',
-  });
-
-  // Catálogos para los modales (el servicio debe excluir a los ya inscritos/asignados).
-  private readonly catalogoAlumnos = signal<Persona[]>(
-    this.crearAlumnos(
-      [
-        'Carlos Hernández López',
-        'María Fernanda Cruz Santiago',
-        'Luis Ángel Ramírez Torres',
-        'Sofía Guadalupe Vásquez Ortiz',
-        'Diego Antonio Mendoza Reyes',
-        'Valeria Jiménez Cruz',
-        'Jorge Alberto Pérez Sánchez',
-        'Daniela Ruiz Morales',
-      ],
-      10,
-    ),
-  );
-  private readonly catalogoEncargados = signal<Persona[]>([
-    this.crearEncargado(201, 'Patricia Gómez Hernández', '22110045'),
-    this.crearEncargado(202, 'Roberto Cruz Matías', '21100872'),
-    this.crearEncargado(203, 'Elena Santiago Pérez', '20090311'),
-    this.crearEncargado(204, 'Miguel Ángel Torres Luna', '19080527'),
-  ]);
+  private readonly catalogoAlumnos = signal<Persona[]>([]);
+  private readonly catalogoEncargados = signal<Persona[]>([]);
 
   alumnosDisponibles = computed(() => {
     const inscritos = new Set(this.estudiantes().map((e) => e.id));
@@ -164,28 +141,81 @@ export class InformacionGrupo {
     return this.catalogoEncargados().filter((e) => e.id !== actual);
   });
 
-  // Listas con búsqueda / filtro / paginación
   listaEstudiantes = new ListaPaginada(() => this.estudiantes());
   listaInscribir = new ListaPaginada(() => this.alumnosDisponibles());
   listaEncargados = new ListaPaginada(() => this.encargadosDisponibles());
 
-  // Estado de la UI
   modalActivo = signal<ModalActivo>(null);
   confirmacion = signal<Confirmacion | null>(null);
   mostrarExito = signal(false);
   mensajeExito = signal('');
 
-  // ---------- Navegación ----------
+  ngOnInit(): void {
+    this.cargarGrupo();
+  }
+
+  private cargarGrupo(): void {
+    forkJoin([
+      this.datos.grupos(),
+      this.datos.listarInscripciones(),
+      this.datos.listarUsuarios(),
+      this.datos.listarCarreras(),
+    ]).subscribe({
+      next: ([grupos, inscripciones, usuarios, carreras]) => {
+        const idGrupo = Number(this.grupoId);
+        const grupo = grupos.find((item) => item.id === idGrupo);
+        if (!grupo) {
+          this.mensajeExito.set('No se encontró el grupo solicitado.');
+          this.mostrarExito.set(true);
+          return;
+        }
+
+        this.grupo.set({ clave: grupo.clave, actividad: grupo.actividad });
+        this.inscripciones = inscripciones.filter((inscripcion) => inscripcion.idGrupo === idGrupo);
+        const idsInscritos = new Set(this.inscripciones.map((inscripcion) => inscripcion.idUsuario));
+        this.estudiantes.set(
+          usuarios.filter((usuario) => idsInscritos.has(usuario.idUsuario)).map((usuario) => this.mapearPersona(usuario, carreras)),
+        );
+
+        const encargado = usuarios.find((usuario) => usuario.idUsuario === grupo.idUsuario);
+        this.encargado.set(encargado ? this.mapearPersona(encargado, carreras) : null);
+        this.catalogoAlumnos.set(
+          usuarios.filter((usuario) => usuario.idRol === 1).map((usuario) => this.mapearPersona(usuario, carreras)),
+        );
+        this.catalogoEncargados.set(
+          usuarios.filter((usuario) => usuario.idRol === 2).map((usuario) => this.mapearPersona(usuario, carreras)),
+        );
+      },
+      error: (error) => {
+        this.mensajeExito.set(this.api.mensaje(error));
+        this.mostrarExito.set(true);
+      },
+    });
+  }
+
+  private mapearPersona(usuario: UsuarioApi, carreras: CarreraApi[]): Persona {
+    return {
+      id: usuario.idUsuario,
+      nombre: `${usuario.nombre} ${usuario.apellidoP ?? ''} ${usuario.apellidoM ?? ''}`.trim(),
+      numeroControl: usuario.noDeControl ?? '-',
+      telefono: usuario.telefono ?? '-',
+      email: usuario.emailInstitucional || usuario.email || '-',
+      carrera: this.datos.nombreCarrera(usuario.idCarrera ?? null, carreras) ?? undefined,
+    };
+  }
+
+  etiquetaCampo(lista: ListaPaginada): string {
+    return lista.campos.find((campo) => campo.valor === lista.campo())?.etiqueta ?? 'Todos los campos';
+  }
+
   volver(): void {
-    this.router.navigate(['/actividades', this.categoria, this.actividadId, 'grupos']);
+    this.router.navigate(['/administrador/actividades', this.categoria, this.actividadId, 'grupos']);
   }
 
   cerrarSesion(): void {
-    // TODO: conectar con el servicio de autenticación.
-    this.router.navigate(['/']);
+    this.auth.logout();
   }
 
-  // ---------- Modales ----------
   abrirModal(modal: Exclude<ModalActivo, null>): void {
     if (modal === 'inscribir') this.listaInscribir.reiniciar();
     else this.listaEncargados.reiniciar();
@@ -203,7 +233,6 @@ export class InformacionGrupo {
     else if (this.modalActivo()) this.cerrarModal();
   }
 
-  // ---------- Acciones de fila ----------
   accionFila(modo: ModoTabla, persona: Persona): void {
     switch (modo) {
       case 'quitar':
@@ -223,32 +252,70 @@ export class InformacionGrupo {
     if (actual) this.confirmacion.set({ tipo: 'encargado', persona: actual });
   }
 
-  private inscribirAlumno(alumno: Persona): void {
-    // TODO: conectar con el servicio HTTP (POST inscripción del alumno al grupo).
-    this.estudiantes.update((lista) => [...lista, alumno]);
-    this.modalActivo.set(null);
-    this.notificarExito('El alumno fue inscrito correctamente.');
+  inscribirAlumno(alumno: Persona): void {
+    const payload = {
+      periodo: '2026-2',
+      estatus: 'Inscrito',
+      idUsuario: alumno.id,
+      idGrupo: Number(this.grupoId),
+    };
+    this.api.post('inscripciones', payload).subscribe({
+      next: () => {
+        this.modalActivo.set(null);
+        this.notificarExito('El alumno fue inscrito correctamente.');
+        this.cargarGrupo();
+      },
+      error: (error) => {
+        this.modalActivo.set(null);
+        this.mensajeExito.set(this.api.mensaje(error));
+        this.mostrarExito.set(true);
+      },
+    });
   }
 
-  private asignarEncargado(encargado: Persona): void {
-    // TODO: conectar con el servicio HTTP (PUT encargado del grupo).
-    this.encargado.set(encargado);
-    this.modalActivo.set(null);
-    this.notificarExito('El encargado fue asignado correctamente.');
+  asignarEncargado(encargado: Persona): void {
+    this.api.patch(`grupos/${this.grupoId}`, { idUsuario: encargado.id }).subscribe({
+      next: () => {
+        this.modalActivo.set(null);
+        this.notificarExito('El encargado fue asignado correctamente.');
+        this.cargarGrupo();
+      },
+      error: (error) => {
+        this.modalActivo.set(null);
+        this.mensajeExito.set(this.api.mensaje(error));
+        this.mostrarExito.set(true);
+      },
+    });
   }
 
   confirmarQuitar(): void {
     const c = this.confirmacion();
     if (!c) return;
-    // TODO: conectar con el servicio HTTP (DELETE inscripción / encargado).
-    if (c.tipo === 'alumno') {
-      this.estudiantes.update((lista) => lista.filter((e) => e.id !== c.persona.id));
-      this.notificarExito('El alumno fue retirado del grupo.');
-    } else {
-      this.encargado.set(null);
-      this.notificarExito('El encargado fue retirado del grupo.');
+
+    const idInscripcion = this.inscripciones.find((inscripcion) => inscripcion.idUsuario === c.persona.id)?.idInscripcion;
+    if (c.tipo === 'alumno' && idInscripcion === undefined) {
+      this.confirmacion.set(null);
+      this.mensajeExito.set('No se encontró la inscripción del alumno.');
+      this.mostrarExito.set(true);
+      return;
     }
-    this.confirmacion.set(null);
+
+    const peticion = c.tipo === 'alumno'
+      ? this.datos.eliminarInscripcion(idInscripcion as number)
+      : this.api.patch(`grupos/${this.grupoId}`, { idUsuario: null });
+
+    peticion.subscribe({
+      next: () => {
+        this.confirmacion.set(null);
+        this.notificarExito(c.tipo === 'alumno' ? 'El alumno fue retirado del grupo.' : 'El encargado fue retirado del grupo.');
+        this.cargarGrupo();
+      },
+      error: (error) => {
+        this.confirmacion.set(null);
+        this.mensajeExito.set(this.api.mensaje(error));
+        this.mostrarExito.set(true);
+      },
+    });
   }
 
   private notificarExito(mensaje: string): void {
@@ -258,21 +325,5 @@ export class InformacionGrupo {
 
   aceptarExito(): void {
     this.mostrarExito.set(false);
-  }
-
-  // ---------- Utilidades de datos de ejemplo ----------
-  private crearAlumnos(nombres: string[], idInicial: number): Persona[] {
-    return nombres.map((nombre, i) => ({
-      id: idInicial + i,
-      nombre,
-      numeroControl: String(23155776 - i * 137),
-      telefono: '9531670988',
-      email: 'ruben@itoxaca.edu.mx',
-      carrera: 'Ingeniería en Sistemas Computacionales',
-    }));
-  }
-
-  private crearEncargado(id: number, nombre: string, numeroControl: string): Persona {
-    return { id, nombre, numeroControl, telefono: '9531670988', email: 'ruben@itoxaca.edu.mx' };
   }
 }

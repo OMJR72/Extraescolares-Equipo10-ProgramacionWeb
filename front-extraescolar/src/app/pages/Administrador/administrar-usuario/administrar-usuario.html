@@ -1,90 +1,65 @@
-<div class="layout">
-  <!-- ================= BARRA LATERAL ================= -->
-  <aside class="sidebar">
-    <div class="sidebar__marca">
-      <img class="sidebar__logo" src="logo.png" alt="Logotipo ITO" />
-      <span class="sidebar__nombre">Complementarias</span>
-    </div>
-
-    <nav class="sidebar__nav" aria-label="Menú principal">
-      <p class="sidebar__titulo">Menu Principal</p>
-
-      <a class="sidebar__enlace sidebar__enlace--activo" href="/administrar-usuario" aria-current="page">
-        <svg class="sidebar__icono" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="7" cy="9" r="3" fill="currentColor" />
-          <path d="M2 18c0-3 2.5-5 5-5s5 2 5 5z" fill="currentColor" />
-          <path d="M14 8h8M14 12h8M16 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+<app-admin-layout>
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <span class="ui-badge ui-badge--info">Panel de usuarios</span>
+        <h1>Administrar Usuario</h1>
+        <p>Consulta, filtra y mantiene los accesos del sistema.</p>
+      </div>
+      <button class="ui-btn ui-btn--primary" type="button" (click)="agregarUsuario()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        <span>Administrar Usuario</span>
-      </a>
+        Nuevo usuario
+      </button>
+    </header>
 
-      <a class="sidebar__enlace" href="/administrar-actividades">
-        <svg class="sidebar__icono" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3 1 9l11 6 9-4.9V16h2V9z" fill="currentColor" />
-          <path d="M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8z" fill="currentColor" />
-        </svg>
-        <span>Administrar Actividades</span>
-      </a>
-
-      <hr class="sidebar__separador" />
-    </nav>
-
-    <button type="button" class="sidebar__salir" (click)="cerrarSesion()">
-      <span>Cerrar sesión</span>
-      <svg class="sidebar__salir-icono" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M14 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M3 12h12M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
-  </aside>
-
-  <!-- ================= CONTENIDO ================= -->
-  <main class="contenido">
-    <h1 class="contenido__titulo">Administrar Usuario</h1>
-
-    <div class="barra">
-      <form class="barra__busqueda" [formGroup]="formularioBusqueda" (ngSubmit)="onSubmit()" role="search">
-        <input
-          class="barra__input"
-          type="search"
-          formControlName="busqueda"
-          placeholder="Ingrese nombre o num. de control"
-          aria-label="Buscar usuario por nombre o número de control"
-        />
-        <button type="submit" class="barra__lupa" aria-label="Buscar">
+    <section class="ui-card filtros-card" aria-label="Búsqueda y filtros de usuarios">
+      <form class="busqueda-fila" [formGroup]="formularioBusqueda" (ngSubmit)="onSubmit(); aplicarBusqueda()" role="search">
+        <label class="busqueda-input">
+          <span class="ui-sr-only">Buscar usuario por nombre o número de control</span>
+          <span class="lupa" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="m16.5 16.5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <input class="ui-input" type="search" formControlName="busqueda" placeholder="Buscar por nombre o número de control" />
+          @if (terminoBusqueda()) {
+            <button class="limpiar" type="button" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          }
+        </label>
+        <button class="ui-btn ui-btn--primary" type="submit">Buscar</button>
+        <button class="ui-btn ui-btn--secondary" type="button" (click)="filtrar(); alternarFiltros()" [attr.aria-expanded]="panelFiltros()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M4 5h16l-6 7v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
           </svg>
+          Filtros
         </button>
       </form>
 
-      <div class="barra__acciones">
-        <div class="filtro">
-          <button type="button" class="filtro__boton" (click)="filtrar()" aria-label="Filtrar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 4h18l-7 8.5V20l-4-2v-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            </svg>
-          </button>
-          <button type="button" class="filtro__flecha" aria-label="Más opciones de filtro">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
+      @if (panelFiltros()) {
+        <div class="filtros-panel">
+          <span class="filtros-panel__titulo">Filtrar por rol</span>
+          <div class="chips">
+            @for (opcion of opcionesRol; track opcion) {
+              <button type="button" class="ui-chip" [class.ui-chip--active]="filtroRol() === opcion" (click)="cambiarRol(opcion)">
+                {{ opcion }}
+              </button>
+            }
+          </div>
+          <span class="resultados">{{ usuariosVisibles().length }} de {{ usuarios().length }} usuarios</span>
         </div>
+      }
+    </section>
 
-        <button type="button" class="agregar" (click)="agregarUsuario()" aria-label="Agregar usuario">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <section class="panel">
-      <div class="tabla-contenedor">
-        <table class="tabla">
+    <section class="ui-card table-card">
+      <div class="table-scroll">
+        <table>
           <thead>
             <tr>
               <th scope="col">Nombre</th>
@@ -93,31 +68,57 @@
               <th scope="col">N. Control</th>
               <th scope="col">Correo</th>
               <th scope="col">Teléfono</th>
-              <th scope="col"><span class="sr-only">Acciones</span></th>
+              <th scope="col"><span class="ui-sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
-            @for (usuario of usuarios(); track usuario.id) {
+            @for (usuario of usuariosVisibles(); track usuario.id) {
               <tr>
-                <td>{{ usuario.nombre }}</td>
-                <td>{{ usuario.rol }}</td>
-                <td class="centrado">{{ usuario.carrera }}</td>
-                <td class="centrado">{{ usuario.numControl }}</td>
-                <td>{{ usuario.correo }}</td>
-                <td>{{ usuario.telefono }}</td>
-                <td class="acciones">
-                  <button type="button" class="icono-btn icono-btn--editar" (click)="editarUsuario(usuario)" [attr.aria-label]="'Editar ' + usuario.nombre">
+                <td data-label="Nombre">
+                  <span class="celda-nombre">
+                    <span class="avatar" aria-hidden="true">{{ iniciales(usuario.nombre) }}</span>
+                    <span><strong>{{ usuario.nombre }}</strong><small>{{ usuario.correo }}</small></span>
+                  </span>
+                </td>
+                <td data-label="Rol">
+                  <span
+                    class="ui-badge"
+                    [class.ui-badge--info]="usuario.rol === 'Administrador'"
+                    [class.ui-badge--warning]="usuario.rol === 'Encargado'"
+                    [class.ui-badge--success]="usuario.rol === 'Alumno'"
+                  >{{ usuario.rol }}</span>
+                </td>
+                <td data-label="Carrera">{{ usuario.carrera }}</td>
+                <td data-label="N. Control">{{ usuario.numControl }}</td>
+                <td data-label="Correo">{{ usuario.correo }}</td>
+                <td data-label="Teléfono">{{ usuario.telefono }}</td>
+                <td data-label="Acciones">
+                  <span class="acciones">
+                    <button type="button" class="icono-btn" (click)="editarUsuario(usuario)" [attr.aria-label]="'Editar ' + usuario.nombre">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button type="button" class="icono-btn icono-btn--eliminar" (click)="pedirEliminacion(usuario)" [attr.aria-label]="'Eliminar ' + usuario.nombre">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">
+                  <div class="empty">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                      <path d="m18.5 3.5 2 2L11 15l-3 1 1-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8" />
+                      <path d="m16.5 16.5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
                     </svg>
-                  </button>
-                  <button type="button" class="icono-btn icono-btn--eliminar" (click)="eliminarUsuario(usuario)" [attr.aria-label]="'Eliminar ' + usuario.nombre">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                      <path d="M10 10v7M14 10v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                    </svg>
-                  </button>
+                    <h2>Sin resultados</h2>
+                    <p>No encontramos usuarios con los filtros seleccionados.</p>
+                    <button class="ui-btn ui-btn--secondary" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+                  </div>
                 </td>
               </tr>
             }
@@ -125,12 +126,11 @@
         </table>
       </div>
 
-      <nav class="paginacion" aria-label="Paginación">
-        @for (pagina of paginas; track $index) {
+      <nav class="paginacion" aria-label="Paginación de usuarios">
+        @for (pagina of paginas(); track $index) {
           <button
             type="button"
-            class="paginacion__item"
-            [class.paginacion__item--activo]="pagina === paginaActual()"
+            [class.activa]="pagina === paginaActual()"
             [disabled]="pagina === '...'"
             [attr.aria-current]="pagina === paginaActual() ? 'page' : null"
             (click)="irAPagina(pagina)"
@@ -140,5 +140,41 @@
         }
       </nav>
     </section>
-  </main>
-</div>
+  </div>
+
+  @if (usuarioEliminar(); as usuario) {
+    <div class="overlay" (click)="cancelarEliminacion()">
+      <div class="modal ui-card" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar" (click)="$event.stopPropagation()">
+        <span class="modal__icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M12 9v5M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h2 id="titulo-eliminar">¿Eliminar usuario?</h2>
+        <p>Se registrará la solicitud para eliminar a {{ usuario.nombre }}. Esta acción no se puede deshacer.</p>
+        <div class="modal__acciones">
+          <button class="ui-btn ui-btn--secondary" type="button" (click)="cancelarEliminacion()">Cancelar</button>
+          <button class="ui-btn ui-btn--danger" type="button" (click)="confirmarEliminacion()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (aviso()) {
+    <div class="toasts" role="status">
+      <div class="ui-toast">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="m8 12 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{{ aviso() }}</span>
+        <button type="button" aria-label="Cerrar aviso" (click)="cerrarAviso()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+</app-admin-layout>

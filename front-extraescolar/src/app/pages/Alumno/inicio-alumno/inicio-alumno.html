@@ -1,30 +1,53 @@
-
 <div class="inicio">
+  <header class="page-header">
+    <h1>¡Bienvenido!</h1>
+    <p>Tu panel de actividades complementarias</p>
+  </header>
 
-  <h1>¡Bienvenido!</h1>
-
-  <section>
-    <h2>¿QUÉ SON LAS ACTIVIDADES COMPLEMENTARIAS?</h2>
-    <p>
-      Aquí encontrarás información sobre las actividades
-      complementarias disponibles para los alumnos.
-    </p>
+  <section class="banner ui-card" aria-labelledby="banner-titulo">
+    <div>
+      <span [class]="bannerEtiqueta === 'Inscripción activa' ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
+        {{ bannerEtiqueta }}
+      </span>
+      <h2 id="banner-titulo">{{ bannerTitulo }}</h2>
+      <p>{{ bannerTexto }}</p>
+      <div class="banner-acciones">
+        <a class="ui-btn ui-btn--primary" routerLink="/alumno/actividades">Ver actividades</a>
+        <a class="ui-btn ui-btn--secondary" routerLink="/alumno/mi-grupo">Ir a mi grupo</a>
+      </div>
+    </div>
+    <svg class="banner-ilustracion" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 16h4" fill="none" stroke="currentColor" stroke-width="1.4"
+        stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
   </section>
 
-  <section>
-    <h2>OBJETIVO</h2>
-    <p>
-      Conoce las actividades que ofrece nuestra institución
-      y participa en ellas.
-    </p>
-  </section>
+  <h2 class="seccion-titulo">Mi resumen</h2>
+  <div class="resumen" [attr.aria-busy]="cargando">
+    <article *ngFor="let tarjeta of tarjetas" [class]="'tarjeta ui-card tarjeta--' + tarjeta.tono">
+      <span class="tarjeta-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path [attr.d]="tarjeta.ruta" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </span>
+      <p class="tarjeta-etiqueta">{{ tarjeta.etiqueta }}</p>
+      <p class="tarjeta-valor">{{ tarjeta.valor }}</p>
+      <p class="tarjeta-detalle">{{ tarjeta.detalle }}</p>
+    </article>
+  </div>
 
-  <section>
-    <h2>¿CÓMO ME REGISTRO?</h2>
-    <p>
-      Selecciona una actividad, consulta sus horarios y
-      realiza tu inscripción.
-    </p>
-  </section>
-
+  <h2 class="seccion-titulo">Todo lo que necesitas saber</h2>
+  <div class="guias">
+    <section class="guia ui-card" *ngFor="let guia of guias">
+      <span class="guia-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path [attr.d]="guia.ruta" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </span>
+      <h3>{{ guia.titulo }}</h3>
+      <p>{{ guia.texto }}</p>
+    </section>
+  </div>
 </div>

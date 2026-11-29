@@ -1,221 +1,181 @@
-:host {
-  --negro: #000000;
-  --blanco: #ffffff;
-  --azul: #6092dd;
-  --rojo: #e51b1e;
-  --gris-texto: #999999;
-  --gris-borde: #cccccc;
-
-  --fuente: 'Space Mono', 'IBM Plex Mono', 'Courier New', Courier, monospace;
-
-  display: block;
-  min-height: 100vh;
-  background-color: var(--blanco);
-  color: var(--negro);
-  font-family: var(--fuente);
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* ---------- Pantalla y marca de agua ---------- */
 .pantalla {
-  position: relative;
-  min-height: 100vh;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-items: flex-start;
-  padding: clamp(2rem, 7vw, 6.5rem) 1.25rem 3rem;
-  overflow: hidden;
-  background-image: url('/fondo.png');
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: auto 95%;
+  gap: var(--space-4);
+  min-height: 100vh;
+  padding: var(--space-5) var(--space-4);
+}
+
+.tarjeta {
+  width: 100%;
+  max-width: 470px;
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+  animation: entrada 260ms ease both;
 }
 
 .logo {
-  position: absolute;
-  top: 1rem;
-  right: clamp(1rem, 4vw, 3rem);
-  width: clamp(90px, 10vw, 150px);
-  height: auto;
-}
-
-/* ---------- Tarjeta central ---------- */
-.tarjeta {
-  width: 100%;
-  max-width: 834px;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(3rem, 9vw, 6.5rem);
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto var(--space-4);
+  object-fit: contain;
 }
 
 .encabezado {
   text-align: center;
+  margin-bottom: var(--space-5);
 }
 
-.titulo {
+.encabezado h1 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 27px;
+}
+
+.encabezado p {
   margin: 0;
-  font-size: clamp(1.25rem, 3.4vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-
-/* ---------- Formulario ---------- */
-.formulario {
-  width: min(100%, 551px);
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .campo {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
 }
 
-.campo__etiqueta {
-  margin-bottom: 0.9rem;
-  font-size: clamp(1rem, 2.1vw, 1.75rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.campo label {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.campo__entrada {
-  width: 100%;
-  height: 40px;
-  padding: 0 1.25rem;
-  border: 1px solid var(--gris-borde);
-  border-radius: 4px;
-  background-color: var(--blanco);
-  color: var(--negro);
-  font-family: inherit;
-  font-size: clamp(1rem, 2vw, 1.75rem);
-  letter-spacing: 0.04em;
+.campo + .campo {
+  margin-top: var(--space-4);
 }
 
-.campo__entrada::placeholder {
-  color: var(--gris-texto);
-  opacity: 1;
+.entrada {
+  position: relative;
 }
 
-.campo__entrada:focus-visible,
-.boton:focus-visible {
-  outline: 2px solid var(--azul);
-  outline-offset: 2px;
+.icono {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  pointer-events: none;
 }
 
-/* ---------- Aviso ---------- */
+.icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.entrada .ui-input {
+  height: 48px;
+  padding-left: 44px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
 .aviso {
   display: flex;
-  align-items: flex-start;
-  gap: 1.75rem;
-  margin-top: 2rem;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
 }
 
-.aviso__icono {
-  flex-shrink: 0;
-  width: 50px;
-  height: 50px;
+.aviso-icono {
+  flex: 0 0 24px;
+  color: var(--color-primary);
 }
 
-.aviso__texto {
+.aviso-icono svg {
+  width: 22px;
+  height: 22px;
+}
+
+.aviso p {
   margin: 0;
-  font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+  color: var(--color-primary-hover);
+  font-size: 13px;
   line-height: 1.5;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .error {
-  margin: 1rem 0 0;
-  color: var(--rojo);
-  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--color-error);
+  font-size: 13px;
 }
 
-/* ---------- Acciones ---------- */
+.error svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.error--general {
+  margin-top: var(--space-4);
+}
+
+.exito {
+  margin: var(--space-4) 0 0;
+  color: var(--color-success);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .acciones {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.25rem;
-  margin-top: clamp(3rem, 12vw, 10rem);
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
 }
 
-.boton {
-  width: min(100%, 325px);
-  height: 55px;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  background-color: var(--blanco);
-  font-family: inherit;
-  font-size: clamp(1.1rem, 2.2vw, 1.75rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+.acciones .ui-btn {
+  flex: 1 1 160px;
 }
 
-.boton--aceptar {
-  color: var(--azul);
+.acciones .ui-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
-.boton--aceptar:hover:not(:disabled) {
-  background-color: var(--azul);
-  color: var(--blanco);
+.pie {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-align: center;
 }
 
-.boton--volver {
-  color: var(--rojo);
-}
-
-.boton--volver:hover {
-  background-color: var(--rojo);
-  color: var(--blanco);
-}
-
-.boton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ---------- Pantallas pequeñas ---------- */
-@media (max-width: 720px) {
-  .pantalla {
-    flex-direction: column;
-    align-items: center;
-    padding-top: 1.5rem;
-    background-size: auto 60%;
-    background-position: left bottom;
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
-
-  .logo {
-    position: static;
-    margin-bottom: 1.5rem;
-    width: 90px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
 
+@media (max-width: 480px) {
   .tarjeta {
-    gap: 2.5rem;
+    padding: var(--space-4);
   }
 
-  .aviso {
-    gap: 1rem;
-  }
-
-  .aviso__icono {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .boton {
-    transition: none;
+  .encabezado h1 {
+    font-size: 23px;
   }
 }

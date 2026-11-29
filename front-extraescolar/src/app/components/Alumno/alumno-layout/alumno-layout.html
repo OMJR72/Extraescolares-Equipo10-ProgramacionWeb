@@ -1,9 +1,7 @@
 <div class="layout">
+  <app-sidebar (colapsadoChange)="alCambiarColapso($event)"></app-sidebar>
 
-  <app-sidebar></app-sidebar>
-
-  <main class="content">
+  <main class="content" [class.content--collapsed]="sidebarColapsado">
     <router-outlet></router-outlet>
   </main>
-
 </div>

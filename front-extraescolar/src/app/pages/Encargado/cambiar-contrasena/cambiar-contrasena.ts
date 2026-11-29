@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import {
   AbstractControl,
@@ -6,6 +7,10 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
 
 function contrasenasCoinciden(control: AbstractControl): ValidationErrors | null {
   const nueva = control.get('nuevaContrasena')?.value;
@@ -14,21 +19,35 @@ function contrasenasCoinciden(control: AbstractControl): ValidationErrors | null
 }
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, EncargadoLayoutComponent],
   selector: 'app-cambiar-contrasena',
   styleUrl: './cambiar-contrasena.css',
   templateUrl: './cambiar-contrasena.html',
 })
 export class CambiarContrasena {
   private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly location = inject(Location);
+  private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
+
+  mostrarContrasena = false;
+  guardado = false;
+  cargando = false;
+  error = '';
+  mensaje = '';
 
   readonly passwordForm = this.fb.group(
     {
+      contrasenaActual: ['', [Validators.required]],
       nuevaContrasena: ['', [Validators.required, Validators.minLength(8)]],
       confirmarContrasena: ['', [Validators.required]],
     },
     { validators: contrasenasCoinciden },
   );
+
+  get contrasenaActual() {
+    return this.passwordForm.controls.contrasenaActual;
+  }
 
   get nuevaContrasena() {
     return this.passwordForm.controls.nuevaContrasena;
@@ -39,21 +58,38 @@ export class CambiarContrasena {
   }
 
   onSubmit(): void {
+    this.guardado = false;
+    this.error = '';
+
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
     }
 
-    const { nuevaContrasena } = this.passwordForm.getRawValue();
-    // TODO: enviar `nuevaContrasena` a tu servicio HTTP (PUT/PATCH de la contraseña).
-    console.log('Cambio de contraseña listo para enviar');
+    const { contrasenaActual, nuevaContrasena } = this.passwordForm.getRawValue();
+    this.cargando = true;
+    this.auth
+      .cambiarContrasena(contrasenaActual, nuevaContrasena)
+      .pipe(finalize(() => (this.cargando = false)))
+      .subscribe({
+        next: (respuesta) => {
+          this.mensaje = respuesta.mensaje;
+          this.guardado = true;
+          this.passwordForm.reset();
+        },
+        error: (error: unknown) => (this.error = this.api.mensaje(error)),
+      });
+  }
+
+  alternarVisibilidad(): void {
+    this.mostrarContrasena = !this.mostrarContrasena;
   }
 
   regresar(): void {
-    // TODO: navegar a Mi Perfil (Router o Location.back()).
+    this.location.back();
   }
 
   cerrarSesion(): void {
-    // TODO: llamar al servicio de autenticación y redirigir al login.
+    this.auth.logout();
   }
 }

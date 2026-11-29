@@ -1,5 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { finalize } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
 
 @Component({
   imports: [CommonModule],
@@ -8,9 +11,25 @@ import { Component } from '@angular/core';
   templateUrl: './editar-foto.html',
 })
 export class EditarFoto {
+  private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
+
   preview: string | null = null;
   nombreArchivo = '';
   mensaje = '';
+  guardando = false;
+  cargando = true;
+
+  constructor() {
+    this.auth
+      .perfil('alumno')
+      .pipe(finalize(() => (this.cargando = false)))
+      .subscribe({
+        error: (error) => {
+          this.mensaje = this.api.mensaje(error);
+        },
+      });
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -41,6 +60,26 @@ export class EditarFoto {
       return;
     }
 
-    this.mensaje = 'Foto guardada localmente (demo).';
+    if (this.guardando) {
+      return;
+    }
+
+    this.guardando = true;
+    try {
+      this.auth
+        .subirFoto(this.preview)
+        .pipe(finalize(() => (this.guardando = false)))
+        .subscribe({
+          next: (respuesta) => {
+            this.mensaje = respuesta?.mensaje ?? 'Foto actualizada correctamente.';
+          },
+          error: (error) => {
+            this.mensaje = this.api.mensaje(error);
+          },
+        });
+    } catch (error) {
+      this.guardando = false;
+      this.mensaje = this.api.mensaje(error);
+    }
   }
 }

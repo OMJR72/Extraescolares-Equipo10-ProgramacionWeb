@@ -1,87 +1,227 @@
 .page {
-  font-family: Arial, sans-serif;
-  color: #14182a;
+  color: var(--color-text);
   width: 100%;
 }
 
 .foro-header {
-  background: #14182a;
-  color: #ffffff;
-  border-radius: 10px 10px 0 0;
-  padding: 24px 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-dark-soft);
+  color: var(--color-surface);
 }
 
-.foro-header span {
+.foro-etiqueta {
   color: #aebcf5;
   font-size: 14px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .foro-header h1 {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0;
   font-size: 30px;
 }
 
+.foro-subtitulo {
+  margin: 0;
+  color: #c7cfe6;
+  font-size: 15px;
+}
+
+.punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.campo-busqueda {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.campo-busqueda svg {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.campo-busqueda input {
+  padding-left: 42px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 165px;
+}
+
+.campo span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.contador {
+  margin: var(--space-3) 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
 .avisos {
-  background: #ffffff;
-  border: 1px solid #d9e2f2;
-  border-top: none;
-  border-radius: 0 0 10px 10px;
-  padding: 10px 30px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .aviso {
-  padding: 20px 0;
-  border-bottom: 1px solid #e8eef8;
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  transition: transform var(--transition), box-shadow var(--transition);
+  animation: aparecer 240ms ease both;
 }
 
-.aviso:last-child {
-  border-bottom: none;
+.aviso:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.avatar--coordinacion {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.aviso-contenido {
+  flex: 1;
+  min-width: 0;
 }
 
 .aviso-topo {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 10px;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.aviso-topo > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .autor {
-  font-weight: bold;
-  color: #2450d8;
+  color: var(--color-primary-hover);
   font-size: 16px;
+  font-weight: 800;
 }
 
 .fecha {
-  color: #8991a3;
-  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
   white-space: nowrap;
 }
 
 .contenido {
   margin: 0;
-  color: #454b56;
-  font-size: 16px;
-  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 44px var(--space-5);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.vacio svg {
+  width: 48px;
+  height: 48px;
+  color: var(--color-primary);
+}
+
+.vacio h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 19px;
+}
+
+.vacio p {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
 }
 
 @media (max-width: 768px) {
   .foro-header {
-    padding: 20px;
+    padding: var(--space-5);
   }
 
   .foro-header h1 {
     font-size: 24px;
   }
 
-  .avisos {
-    padding: 8px 20px 18px;
+  .campo,
+  .campo-busqueda {
+    width: 100%;
   }
 
-  .aviso-topo {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
+  .toolbar .ui-btn {
+    width: 100%;
+  }
+
+  .aviso {
+    padding: var(--space-4);
   }
 }

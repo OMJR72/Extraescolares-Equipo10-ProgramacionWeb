@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Foro } from './foro';
 
 describe('Foro', () => {
@@ -8,6 +9,7 @@ describe('Foro', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Foro],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Foro);

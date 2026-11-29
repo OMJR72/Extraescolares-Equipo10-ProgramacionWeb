@@ -1,0 +1,41 @@
+<button type="button" class="menu-movil" (click)="abrirMenuMovil()" aria-label="Abrir menú">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
+</button>
+
+<div class="overlay-movil" *ngIf="menuMovilAbierto" (click)="cerrarMenuMovil()"></div>
+
+<aside class="sidebar" [class.sidebar--abierto]="menuMovilAbierto">
+  <div class="marca">
+    <img src="/assets/images/logo.png" alt="Logo Complementarias" />
+    <span class="marca-texto">Complementarias</span>
+    <button type="button" class="colapsar" (click)="alternarColapso()" [attr.aria-label]="colapsado ? 'Expandir menú' : 'Colapsar menú'">
+      <svg viewBox="0 0 24 24" aria-hidden="true" [class.girado]="colapsado">
+        <path [attr.d]="flecha" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  <nav aria-label="Navegación de encargado">
+    <a *ngFor="let enlace of enlaces" [routerLink]="enlace.ruta" routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarMenuMovil()" [attr.data-tooltip]="enlace.etiqueta"
+      [attr.title]="colapsado ? enlace.etiqueta : null">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path [attr.d]="enlace.icono" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <span class="etiqueta">{{ enlace.etiqueta }}</span>
+    </a>
+  </nav>
+
+  <button type="button" class="cerrar-sesion" (click)="cerrarMenuMovil(); cerrarSesion()" data-tooltip="Cerrar sesión"
+    [attr.title]="colapsado ? 'Cerrar sesión' : null">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span class="etiqueta">Cerrar sesión</span>
+  </button>
+</aside>

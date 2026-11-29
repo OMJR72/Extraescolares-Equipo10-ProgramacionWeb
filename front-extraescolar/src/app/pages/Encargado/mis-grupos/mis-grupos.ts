@@ -1,5 +1,12 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { DatosService } from '../../../core/datos.service';
+import { GrupoVista, UsuarioApi } from '../../../core/models';
+import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
 
 interface Grupo {
   id: number;
@@ -10,59 +17,115 @@ interface Grupo {
 }
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [FormsModule, EncargadoLayoutComponent],
   selector: 'app-mis-grupos',
   styleUrl: './mis-grupos.css',
   templateUrl: './mis-grupos.html',
 })
 export class MisGrupos {
-  // private readonly gruposService = inject(GruposService); // <- conectar servicio HTTP aquí
-  // private readonly authService = inject(AuthService);
-  // private readonly router = inject(Router);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly datos = inject(DatosService);
+  private readonly api = inject(ApiService);
+  private readonly tamanoPagina = 10;
 
-  /** Controla el menú lateral en pantallas pequeñas. */
-  menuAbierto = false;
+  busqueda = '';
 
-  /** Datos de ejemplo; reemplazar con la respuesta del servicio HTTP. */
-  grupos: Grupo[] = [
-    { id: 1, actividad: 'Danza Avanzada', grupo: '4E', horario: '08:00-10:00', aula: 'I10' },
-    { id: 2, actividad: 'Danza Principiante', grupo: '4A', horario: '13:00-15:00', aula: 'I10' },
-  ];
-
-  paginas: number[] = [1, 2, 3, 67, 68];
+  grupos: Grupo[] = [];
+  paginas: number[] = [];
   paginaActual = 1;
+  cargando = true;
+  error = '';
 
-  alternarMenu(): void {
-    this.menuAbierto = !this.menuAbierto;
-  }
-
-  irAPagina(pagina: number): void {
-    this.paginaActual = pagina;
+  constructor() {
     this.cargarGrupos();
   }
 
-  verInfo(grupo: Grupo): void {
-    // TODO: navegar al detalle del grupo, por ejemplo:
-    // this.router.navigate(['/mis-grupos', grupo.id]);
-    console.log('Ver información del grupo:', grupo);
+  get gruposFiltrados(): Grupo[] {
+    const termino = this.busqueda.trim().toLowerCase();
+    if (!termino) {
+      return this.grupos;
+    }
+    return this.grupos.filter((grupo) =>
+      [grupo.actividad, grupo.grupo, grupo.horario, grupo.aula].some((valor) =>
+        valor.toLowerCase().includes(termino)
+      )
+    );
   }
 
-  /** Esta pantalla no tiene formulario; aquí se conectará la consulta HTTP paginada. */
-  private cargarGrupos(): void {
-    // TODO: reemplazar por la llamada HTTP real, por ejemplo:
-    // this.gruposService.obtenerMisGrupos(this.paginaActual).subscribe({
-    //   next: (respuesta) => { this.grupos = respuesta.datos; this.paginas = respuesta.paginas; },
-    //   error: () => { /* mostrar mensaje de error */ },
-    // });
-    console.log('Cargar página:', this.paginaActual);
+  get gruposPaginados(): Grupo[] {
+    const inicio = (this.paginaActual - 1) * this.tamanoPagina;
+    return this.gruposFiltrados.slice(inicio, inicio + this.tamanoPagina);
+  }
+
+  alBuscar(): void {
+    this.paginaActual = 1;
+  }
+
+  limpiarBusqueda(): void {
+    this.busqueda = '';
+    this.paginaActual = 1;
+  }
+
+  irAPagina(pagina: number): void {
+    if (pagina < 1 || pagina > Math.max(this.paginas.length, 1)) {
+      return;
+    }
+    this.paginaActual = pagina;
+  }
+
+  verInfo(grupo: Grupo): void {
+    void this.router.navigate(['/encargado/info-grupo'], { queryParams: { id: grupo.id } });
   }
 
   cerrarSesion(): void {
-    // TODO: reemplazar por la llamada HTTP real, por ejemplo:
-    // this.authService.cerrarSesion().subscribe({
-    //   next: () => this.router.navigate(['/inicio-sesion']),
-    //   error: () => { /* mostrar mensaje de error */ },
-    // });
-    console.log('Cerrar sesión: pendiente de conectar al servicio HTTP.');
+    this.auth.logout();
+  }
+
+  private cargarGrupos(): void {
+    this.cargando = true;
+    this.error = '';
+
+    forkJoin([this.auth.perfil('encargado'), this.datos.grupos()])
+      .pipe(finalize(() => (this.cargando = false)))
+      .subscribe({
+        next: ([usuario, grupos]) => {
+          this.grupos = this.gruposDelEncargado(usuario, grupos).map((vista) => ({
+            id: vista.id,
+            actividad: vista.actividad,
+            grupo: vista.clave,
+            horario: this.formatearHorario(vista),
+            aula: 'Por asignar',
+          }));
+          this.actualizarPaginas();
+          if (this.paginaActual > Math.max(this.paginas.length, 1)) {
+            this.paginaActual = Math.max(this.paginas.length, 1);
+          }
+        },
+        error: (error: unknown) => {
+          this.grupos = [];
+          this.paginas = [];
+          this.paginaActual = 1;
+          this.error = this.api.mensaje(error);
+        },
+      });
+  }
+
+  private gruposDelEncargado(usuario: UsuarioApi, grupos: GrupoVista[]): GrupoVista[] {
+    return grupos.filter((grupo) => grupo.idUsuario === usuario.idUsuario);
+  }
+
+  private formatearHorario(grupo: GrupoVista): string {
+    const dias = grupo.dias?.length ? grupo.dias.join(', ') : '';
+    const horas =
+      grupo.horaInicio && grupo.horaFin
+        ? `${grupo.horaInicio}-${grupo.horaFin}`
+        : grupo.horaInicio || grupo.horaFin || '';
+    return [dias, horas].filter(Boolean).join(' ');
+  }
+
+  private actualizarPaginas(): void {
+    const total = Math.ceil(this.grupos.length / this.tamanoPagina);
+    this.paginas = Array.from({ length: total }, (_, indice) => indice + 1);
   }
 }

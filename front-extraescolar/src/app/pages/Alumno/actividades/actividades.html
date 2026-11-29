@@ -1,106 +1,244 @@
 <section class="page">
 
   <header class="page-header">
-    <h1>Actividades complementarias</h1>
-    <p>Consulta las actividades disponibles y realiza tu inscripción.</p>
+    <div>
+      <h1>Actividades complementarias</h1>
+      <p>Consulta las actividades disponibles y realiza tu inscripción.</p>
+    </div>
+    <span class="ui-badge ui-badge--info resumen-inscripcion" *ngIf="actividadInscrita as inscrita">
+      Inscrito en {{ inscrita.actividad }}
+    </span>
   </header>
 
-  <div class="search-card">
-    <label for="busqueda">Buscar actividad</label>
-    <input
-      id="busqueda"
-      type="search"
-      [(ngModel)]="searchTerm"
-      (ngModelChange)="onSearchChange()"
-      placeholder="Actividad, carrera o encargado">
+  <div class="filtros-card ui-card">
+    <div class="busqueda-fila">
+      <label for="busqueda">Buscar actividad</label>
+      <div class="busqueda-input">
+        <span class="lupa" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <input
+          id="busqueda"
+          class="ui-input"
+          type="search"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Actividad, carrera o encargado">
+        <button *ngIf="searchTerm" class="limpiar-busqueda" type="button" aria-label="Limpiar búsqueda"
+          (click)="limpiarBusqueda()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <label class="selector-tamano" for="tamano-pagina">
+        Mostrar
+        <select id="tamano-pagina" class="ui-input" [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="filtros-fila">
+      <div class="chips" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="ui-chip" *ngFor="let opcion of opcionesEstado"
+          [class.active]="filtroEstado === opcion.valor" [attr.aria-pressed]="filtroEstado === opcion.valor"
+          (click)="filtroEstado = opcion.valor; alFiltrar()">
+          {{ opcion.etiqueta }}
+        </button>
+      </div>
+
+      <label class="filtro-select" for="filtro-carrera">
+        <span class="ui-sr-only">Filtrar por carrera</span>
+        <select id="filtro-carrera" class="ui-input" [(ngModel)]="filtroCarrera" (ngModelChange)="alFiltrar()">
+          <option value="">Todas las carreras</option>
+          <option *ngFor="let carrera of carreras" [value]="carrera">{{ carrera }}</option>
+        </select>
+      </label>
+
+      <label class="filtro-select" for="filtro-dia">
+        <span class="ui-sr-only">Filtrar por día</span>
+        <select id="filtro-dia" class="ui-input" [(ngModel)]="filtroDia" (ngModelChange)="alFiltrar()">
+          <option value="">Todos los días</option>
+          <option *ngFor="let dia of diasSemana" [value]="dia">{{ dia }}</option>
+        </select>
+      </label>
+
+      <button type="button" class="ui-btn ui-btn--ghost limpiar-filtros" *ngIf="hayFiltrosActivos"
+        (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <p class="resultados" aria-live="polite">
+      Mostrando {{ pagedActividades.length }} de {{ filteredActividades.length }} actividades
+    </p>
   </div>
 
-  <div class="table-card">
-    <div class="table-scroll">
+  <div class="table-card ui-card">
+    <div class="table-scroll" *ngIf="!cargando">
       <table>
         <thead>
           <tr>
-            <th>Actividad</th>
-            <th>Créditos</th>
-            <th>Carrera</th>
-            <th>Encargado</th>
-            <th>Cupos</th>
-            <th>Horario</th>
+            <th [attr.aria-sort]="ordenColumna === 'actividad' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('actividad')">Actividad <span>{{ indicadorOrden('actividad') }}</span></button>
+            </th>
+            <th [attr.aria-sort]="ordenColumna === 'creditos' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('creditos')">Créditos <span>{{ indicadorOrden('creditos') }}</span></button>
+            </th>
+            <th [attr.aria-sort]="ordenColumna === 'carrera' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('carrera')">Carrera <span>{{ indicadorOrden('carrera') }}</span></button>
+            </th>
+            <th [attr.aria-sort]="ordenColumna === 'encargado' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('encargado')">Encargado <span>{{ indicadorOrden('encargado') }}</span></button>
+            </th>
+            <th [attr.aria-sort]="ordenColumna === 'cupos' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('cupos')">Cupos <span>{{ indicadorOrden('cupos') }}</span></button>
+            </th>
+            <th [attr.aria-sort]="ordenColumna === 'horario' ? (ordenAscendente ? 'ascending' : 'descending') : 'none'">
+              <button type="button" (click)="ordenar('horario')">Horario <span>{{ indicadorOrden('horario') }}</span></button>
+            </th>
             <th>Acción</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let actividad of pagedActividades">
-            <td class="actividad">{{ actividad.actividad }}</td>
-            <td>{{ actividad.creditos }}</td>
-            <td>{{ actividad.carrera }}</td>
-            <td>{{ actividad.encargado }}</td>
-            <td>{{ actividad.cupos }}</td>
-            <td>{{ actividad.horario }}</td>
-            <td>
-              <button
-                type="button"
-                class="action-button"
-                [ngClass]="estadoClass(actividad.estado)"
-                [disabled]="actividad.estado !== 'Inscribirme'"
-                (click)="inscribir(actividad)">
-                {{ actividad.estado }}
+          <tr *ngFor="let actividad of pagedActividades; let indice = index" class="fila" [style.animation-delay.ms]="indice * 30">
+            <td class="actividad" data-label="Actividad" [innerHTML]="resaltar(actividad.actividad)"></td>
+            <td data-label="Créditos">{{ actividad.creditos }}</td>
+            <td data-label="Carrera" [innerHTML]="resaltar(actividad.carrera)"></td>
+            <td data-label="Encargado" [innerHTML]="resaltar(actividad.encargado)"></td>
+            <td class="celda-cupos" data-label="Cupos">
+              <span class="cupos-texto">{{ actividad.cupos }}</span>
+              <span class="ui-progress" aria-hidden="true">
+                <span class="ui-progress__barra" [ngClass]="claseCupos(actividad.cupos)"
+                  [style.width.%]="porcentajeCupos(actividad.cupos)"></span>
+              </span>
+            </td>
+            <td data-label="Horario" [innerHTML]="resaltar(actividad.horario)"></td>
+            <td data-label="Acción">
+              <button *ngIf="actividad.estado === 'Inscribirme'" type="button" class="action-button ui-badge ui-badge--info"
+                [ngClass]="estadoClass(actividad.estado)" (click)="inscribir(actividad)">
+                Inscribirme
               </button>
+              <div *ngIf="actividad.estado === 'Inscrito'" class="acciones-estado">
+                <span class="ui-badge ui-badge--success" [ngClass]="estadoClass(actividad.estado)">Inscrito</span>
+                <button type="button" class="cancelar-inscripcion" (click)="cancelarInscripcion(actividad)">
+                  Cancelar inscripción
+                </button>
+              </div>
+              <span *ngIf="actividad.estado === 'Lleno'" class="ui-badge ui-badge--error"
+                [ngClass]="estadoClass(actividad.estado)">Lleno</span>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p *ngIf="filteredActividades.length === 0" class="empty">
-      No se encontraron actividades con ese criterio.
-    </p>
+    <div class="skeleton-tabla" *ngIf="cargando" aria-hidden="true">
+      <div class="fila-skeleton" *ngFor="let fila of [1, 2, 3, 4, 5]">
+        <span class="ui-skeleton hueso nombre"></span>
+        <span class="ui-skeleton hueso corto"></span>
+        <span class="ui-skeleton hueso"></span>
+        <span class="ui-skeleton hueso"></span>
+        <span class="ui-skeleton hueso corto"></span>
+        <span class="ui-skeleton hueso"></span>
+      </div>
+    </div>
 
-    <nav class="pagination" aria-label="Paginación de actividades">
-      <button type="button" [disabled]="currentPage === 1" (click)="irAPagina(currentPage - 1)">
-        Anterior
+    <div class="empty ui-empty" *ngIf="!cargando && filteredActividades.length === 0">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="m16 16 4 4M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <h2>Sin resultados</h2>
+      <p>No encontramos actividades con esos criterios. Prueba con otra búsqueda o limpia los filtros.</p>
+      <button type="button" class="ui-btn ui-btn--secondary" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    <nav class="ui-pagination" *ngIf="!cargando && filteredActividades.length > 0" aria-label="Paginación de actividades">
+      <button type="button" [disabled]="currentPage === 1" (click)="irAPagina(currentPage - 1)" aria-label="Página anterior">
+        ‹ Anterior
       </button>
-
-      <button
-        type="button"
-        *ngFor="let page of pages"
-        [class.active]="page === currentPage"
-        (click)="irAPagina(page)">
-        {{ page }}
-      </button>
-
-      <button type="button" [disabled]="currentPage === totalPages" (click)="irAPagina(currentPage + 1)">
-        Siguiente
+      <ng-container *ngFor="let pagina of paginasVisibles">
+        <span class="puntos" *ngIf="pagina === '…'" aria-hidden="true">…</span>
+        <button *ngIf="pagina !== '…'" type="button" [class.activo]="pagina === currentPage"
+          [attr.aria-current]="pagina === currentPage ? 'page' : null" (click)="irAPagina(pagina)">
+          {{ pagina }}
+        </button>
+      </ng-container>
+      <button type="button" [disabled]="currentPage === totalPages" (click)="irAPagina(currentPage + 1)"
+        aria-label="Página siguiente">
+        Siguiente ›
       </button>
     </nav>
   </div>
-
 </section>
 
-<div *ngIf="actividadPendiente as pendiente" class="modal-overlay" (click)="cancelarCambio()">
-  <div
-    class="modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-titulo"
+<div class="ui-toast-stack" aria-live="polite">
+  <div class="ui-toast" *ngFor="let aviso of toasts" [ngClass]="'ui-toast--' + aviso.tipo" role="status">
+    <span class="toast-icono" aria-hidden="true">
+      <svg *ngIf="aviso.tipo === 'exito'" viewBox="0 0 24 24">
+        <path d="m5 13 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <svg *ngIf="aviso.tipo !== 'exito'" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M12 8v5M12 16h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span>{{ aviso.mensaje }}</span>
+    <button type="button" (click)="cerrarAviso(aviso.id)" aria-label="Cerrar notificación">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div *ngIf="actividadPendiente as pendiente" class="ui-modal-overlay" [class.cerrando]="modalCerrando"
+  (click)="cancelarCambio()">
+  <div class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
     (click)="$event.stopPropagation()">
-
-    <div class="modal-icono">!</div>
-
+    <div class="modal-icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 4 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <path d="M12 10v5M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
     <h2 id="modal-titulo">¿Cambiar de actividad?</h2>
+    <p>Ya estás inscrito en <strong>{{ actividadInscrita?.actividad }}</strong> y solo puedes estar en una actividad a la vez.</p>
+    <p>Si continúas, saldrás de <strong>{{ actividadInscrita?.actividad }}</strong> y te inscribirás en
+      <strong>{{ pendiente.actividad }}</strong>.</p>
+    <div class="ui-modal-acciones">
+      <button type="button" class="cancelar seguro" [disabled]="modalCerrando" (click)="cancelarCambio()">Cancelar</button>
+      <button type="button" class="confirmar" [disabled]="modalCerrando" (click)="confirmarCambio()">Salir e inscribirme</button>
+    </div>
+  </div>
+</div>
 
-    <p>
-      Ya estás inscrito en <strong>{{ actividadInscrita?.actividad }}</strong> y solo puedes estar en una actividad a la vez.
-    </p>
-
-    <p>
-      Si continúas, saldrás de <strong>{{ actividadInscrita?.actividad }}</strong> y te inscribirás en
-      <strong>{{ pendiente.actividad }}</strong>.
-    </p>
-
-    <div class="modal-acciones">
-      <button type="button" class="cancelar" (click)="cancelarCambio()">Cancelar</button>
-      <button type="button" class="confirmar" (click)="confirmarCambio()">Salir e inscribirme</button>
+<div *ngIf="cancelacionPendiente as cancelada" class="ui-modal-overlay" [class.cerrando]="modalCerrando"
+  (click)="cancelarCancelacion()">
+  <div class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-titulo"
+    (click)="$event.stopPropagation()">
+    <div class="modal-icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <h2 id="modal-cancelar-titulo">¿Cancelar tu inscripción?</h2>
+    <p>Dejarás de participar en <strong>{{ cancelada.actividad }}</strong>. Podrás inscribirte de nuevo si quedan cupos.</p>
+    <div class="ui-modal-acciones">
+      <button type="button" class="cancelar seguro" [disabled]="modalCerrando" (click)="cancelarCancelacion()">
+        Mantener inscripción
+      </button>
+      <button type="button" class="confirmar confirmar--danger" [disabled]="modalCerrando"
+        (click)="confirmarCancelacion()">Cancelar inscripción</button>
     </div>
   </div>
 </div>

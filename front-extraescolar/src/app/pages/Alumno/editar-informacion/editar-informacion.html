@@ -5,7 +5,7 @@
     <p>Actualiza tus datos de contacto.</p>
   </header>
 
-  <form class="form-card" #infoForm="ngForm" (ngSubmit)="guardar()" novalidate>
+  <form class="form-card" #infoForm="ngForm" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="cargando">
     <div class="campo">
       <label for="telefono">Teléfono</label>
       <input
@@ -36,7 +36,9 @@
       </p>
     </div>
 
-    <button type="submit" class="guardar" [disabled]="infoForm.invalid">Guardar</button>
+    <button type="submit" class="guardar" [disabled]="infoForm.invalid || guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
 
     <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
   </form>

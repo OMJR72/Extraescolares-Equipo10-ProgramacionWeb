@@ -1,200 +1,212 @@
-<div class="layout">
-  <!-- ================= BARRA LATERAL ================= -->
-  <aside class="sidebar">
-    <div class="sidebar__marca">
-      <img class="sidebar__logo" src="logo.png" alt="Logotipo ITO" />
-      <span class="sidebar__nombre">Complementarias</span>
-    </div>
-
-    <nav class="sidebar__nav" aria-label="Menú principal">
-      <p class="sidebar__titulo">Menu Principal</p>
-
-      <a class="sidebar__enlace sidebar__enlace--activo" href="/administrar-usuario" aria-current="page">
-        <svg class="sidebar__icono" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="7" cy="9" r="3" fill="currentColor" />
-          <path d="M2 18c0-3 2.5-5 5-5s5 2 5 5z" fill="currentColor" />
-          <path d="M14 8h8M14 12h8M16 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-        </svg>
-        <span>Administrar Usuario</span>
-      </a>
-
-      <a class="sidebar__enlace" href="/administrar-actividades">
-        <svg class="sidebar__icono" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3 1 9l11 6 9-4.9V16h2V9z" fill="currentColor" />
-          <path d="M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8z" fill="currentColor" />
-        </svg>
-        <span>Administrar Actividades</span>
-      </a>
-
-      <hr class="sidebar__separador" />
-    </nav>
-
-    <button type="button" class="sidebar__salir" (click)="cerrarSesion()">
-      <span>Cerrar sesión</span>
-      <svg class="sidebar__salir-icono" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M14 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M3 12h12M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
-  </aside>
-
-  <!-- ================= CONTENIDO ================= -->
-  <main class="contenido">
-    <header class="contenido__encabezado">
-      <a class="volver" href="/administrar-usuario" aria-label="Volver a Administrar Usuario">
+<app-admin-layout>
+  <div class="page">
+    <header class="page-header">
+      <a class="volver" routerLink="/administrador/administrar-usuario" aria-label="Volver a administrar usuarios">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </a>
-      <h1 class="contenido__titulo">Editar Usuario</h1>
+      <div>
+        <h1>Editar Usuario</h1>
+        <p>Actualiza los datos y el nivel de acceso de la cuenta seleccionada.</p>
+      </div>
     </header>
 
     <form class="formulario" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
-      <!-- Cargo: split button con 3 opciones -->
-      <div class="fila">
-        <span class="fila__etiqueta" id="etiqueta-cargo">Cargo:</span>
-        <div class="split">
-          <div class="split__valor" aria-labelledby="etiqueta-cargo">
-            {{ formulario.controls.cargo.value }}
-          </div>
-          <button
-            type="button"
-            class="split__flecha"
-            aria-haspopup="listbox"
-            [attr.aria-expanded]="menuCargoAbierto()"
-            aria-label="Cambiar cargo"
-            (click)="alternarMenuCargo()"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
+      <section class="ui-card seccion">
+        <h2 class="seccion__titulo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          Datos generales
+        </h2>
+        <div class="campos">
+          <div class="campo campo--completo">
+            <span class="campo__etiqueta" id="etiqueta-cargo">Cargo</span>
+            <div class="split">
+              <div class="split__valor" aria-labelledby="etiqueta-cargo">{{ formulario.controls.cargo.value }}</div>
+              <button
+                type="button"
+                class="split__flecha"
+                aria-haspopup="listbox"
+                [attr.aria-expanded]="menuCargoAbierto()"
+                aria-label="Cambiar cargo"
+                (click)="alternarMenuCargo()"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
 
-          @if (menuCargoAbierto()) {
-            <ul class="split__menu" role="listbox" aria-labelledby="etiqueta-cargo">
-              @for (cargo of cargos; track cargo) {
-                <li role="option" [attr.aria-selected]="cargo === formulario.controls.cargo.value">
-                  <button
-                    type="button"
-                    class="split__opcion"
-                    [class.split__opcion--activa]="cargo === formulario.controls.cargo.value"
-                    (click)="seleccionarCargo(cargo)"
-                  >
-                    {{ cargo }}
-                  </button>
-                </li>
+              @if (menuCargoAbierto()) {
+                <ul class="split__menu" role="listbox" aria-labelledby="etiqueta-cargo">
+                  @for (cargo of cargos; track cargo) {
+                    <li role="option" [attr.aria-selected]="cargo === formulario.controls.cargo.value">
+                      <button
+                        type="button"
+                        class="split__opcion"
+                        [class.split__opcion--activa]="cargo === formulario.controls.cargo.value"
+                        (click)="seleccionarCargo(cargo)"
+                      >
+                        {{ cargo }}
+                      </button>
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" class="ui-input" type="text" formControlName="nombres" autocomplete="given-name" />
+            @if (campoInvalido('nombres')) { <span class="error">Ingresa los nombres.</span> }
+          </div>
+
+          <div class="campo">
+            <label for="apellidoPaterno">Apellido paterno</label>
+            <input id="apellidoPaterno" class="ui-input" type="text" formControlName="apellidoPaterno" autocomplete="family-name" />
+            @if (campoInvalido('apellidoPaterno')) { <span class="error">Ingresa el apellido paterno.</span> }
+          </div>
+
+          <div class="campo">
+            <label for="apellidoMaterno">Apellido materno</label>
+            <input id="apellidoMaterno" class="ui-input" type="text" formControlName="apellidoMaterno" />
+          </div>
+
+          <div class="campo">
+            <label for="genero">Género</label>
+            <input id="genero" class="ui-input" type="text" formControlName="genero" />
+            @if (campoInvalido('genero')) { <span class="error">Ingresa el género.</span> }
+          </div>
+
+          <div class="campo">
+            <label for="numeroControl">Número de control</label>
+            <input id="numeroControl" class="ui-input" type="text" inputmode="numeric" formControlName="numeroControl" />
+            @if (campoInvalido('numeroControl')) { <span class="error">Ingresa el número de control.</span> }
+          </div>
+
+          @if (cargoActual() === 'Alumno') {
+            <div class="campo">
+              <label for="carrera">Carrera</label>
+              <div class="select-wrap">
+                <select id="carrera" class="ui-input" formControlName="carrera">
+                  @for (carrera of carreras; track carrera) {
+                    <option [value]="carrera">{{ carrera }}</option>
+                  }
+                </select>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
           }
         </div>
-      </div>
+      </section>
 
-      <div class="fila">
-        <label class="fila__etiqueta" for="nombres">Nombres:</label>
-        <input id="nombres" class="fila__input" type="text" formControlName="nombres" autocomplete="given-name" />
-      </div>
+      <section class="ui-card seccion">
+        <h2 class="seccion__titulo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16v12H4zM8 6V4h8v2M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+          Contacto y acceso
+        </h2>
+        <div class="campos">
+          <div class="campo">
+            <label for="correoInstitucional">Correo institucional</label>
+            <input id="correoInstitucional" class="ui-input" type="email" formControlName="correoInstitucional" autocomplete="email" />
+            @if (campoInvalido('correoInstitucional')) { <span class="error">Ingresa un correo válido.</span> }
+          </div>
 
-      <div class="fila">
-        <label class="fila__etiqueta" for="apellidoPaterno">Apellido Paterno:</label>
-        <input id="apellidoPaterno" class="fila__input" type="text" formControlName="apellidoPaterno" autocomplete="family-name" />
-      </div>
+          <div class="campo">
+            <label for="correoOpcional">Correo opcional</label>
+            <input id="correoOpcional" class="ui-input" type="email" formControlName="correoOpcional" placeholder="Opcional" />
+            @if (campoInvalido('correoOpcional')) { <span class="error">Ingresa un correo válido.</span> }
+          </div>
 
-      <div class="fila">
-        <label class="fila__etiqueta" for="apellidoMaterno">Apellido Materno:</label>
-        <input id="apellidoMaterno" class="fila__input" type="text" formControlName="apellidoMaterno" />
-      </div>
+          <div class="campo">
+            <label for="numeroTelefonico">Número telefónico</label>
+            <input id="numeroTelefonico" class="ui-input" type="tel" inputmode="numeric" formControlName="numeroTelefonico" autocomplete="tel" />
+            @if (campoInvalido('numeroTelefonico')) { <span class="error">Ingresa 10 dígitos.</span> }
+          </div>
 
-      <div class="fila">
-        <label class="fila__etiqueta" for="genero">Género:</label>
-        <input id="genero" class="fila__input" type="text" formControlName="genero" />
-      </div>
-
-      <div class="fila">
-        <label class="fila__etiqueta" for="numeroControl">Número de Control:</label>
-        <input id="numeroControl" class="fila__input" type="text" inputmode="numeric" formControlName="numeroControl" />
-      </div>
-
-      <!-- Carrera: solo visible cuando el cargo es Alumno -->
-      @if (cargoActual() === 'Alumno') {
-        <div class="fila">
-          <label class="fila__etiqueta" for="carrera">Carrera:</label>
-          <div class="select select--tenue">
-            <select id="carrera" class="select__control" formControlName="carrera">
-              @for (carrera of carreras; track carrera) {
-                <option [value]="carrera">{{ carrera }}</option>
-              }
-            </select>
-            <span class="select__flecha" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div class="campo">
+            <label for="contrasena">Contraseña</label>
+            <span class="contrasena">
+              <input id="contrasena" class="ui-input" [type]="verContrasena() ? 'text' : 'password'" formControlName="contrasena" autocomplete="new-password" placeholder="Sin cambios si se deja vacía" />
+              <button type="button" [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="alternarContrasena()">
+                @if (verContrasena()) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.8 2.8M5.6 6.3C3.9 7.5 3 9.6 3 12c0 3.3 3.7 6 9 6 1.9 0 3.6-.4 5-1.1M9.9 5.3A10 10 0 0 1 12 5c5.3 0 9 2.7 9 6 0 1.3-.5 2.5-1.4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12c0-3.3 3.7-6 9-6s9 2.7 9 6-3.7 6-9 6-9-2.7-9-6z" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  </svg>
+                }
+              </button>
             </span>
+            @if (campoInvalido('contrasena')) { <span class="error">Usa al menos 6 caracteres.</span> }
           </div>
         </div>
-      }
-
-      <div class="fila">
-        <label class="fila__etiqueta" for="correoInstitucional">Correo Institucional:</label>
-        <input id="correoInstitucional" class="fila__input" type="email" formControlName="correoInstitucional" autocomplete="email" />
-      </div>
-
-      <div class="fila">
-        <label class="fila__etiqueta" for="correoOpcional">Correo (Opcional):</label>
-        <input id="correoOpcional" class="fila__input" type="email" formControlName="correoOpcional" />
-      </div>
-
-      <div class="fila">
-        <label class="fila__etiqueta" for="numeroTelefonico">Número Telefónico:</label>
-        <input id="numeroTelefonico" class="fila__input" type="tel" inputmode="numeric" formControlName="numeroTelefonico" autocomplete="tel" />
-      </div>
-
-      <div class="fila">
-        <label class="fila__etiqueta" for="contrasena">Contraseña:</label>
-        <input id="contrasena" class="fila__input" type="password" formControlName="contrasena" autocomplete="new-password" />
-      </div>
+      </section>
 
       <div class="formulario__pie">
-        <button type="submit" class="formulario__guardar">Guardar</button>
+        <a class="ui-btn ui-btn--secondary" routerLink="/administrador/administrar-usuario">Cancelar</a>
+        <button class="ui-btn ui-btn--primary" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Guardar cambios
+        </button>
       </div>
     </form>
-  </main>
-</div>
 
-<!-- ================= MODAL: CONFIRMACIÓN (opcional) ================= -->
-@if (mostrarModal()) {
-  <div class="overlay" (click)="cerrarModal()">
-    <div
-      class="modal modal--confirmar"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-confirmar"
-      (click)="$event.stopPropagation()"
-    >
-      <button type="button" class="modal__cerrar" aria-label="Cerrar" (click)="cerrarModal()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-        </svg>
-      </button>
-      <p class="modal__texto" id="titulo-confirmar">¿Guardar los cambios?</p>
-      <div class="modal__acciones">
-        <button type="button" class="modal__boton modal__boton--secundario" (click)="cerrarModal()">Cancelar</button>
-        <button type="button" class="modal__boton" (click)="confirmarGuardado()">Confirmar</button>
-      </div>
-    </div>
-  </div>
-}
+    @if (aviso()) {
+      <div class="error" role="alert">{{ aviso() }}</div>
+    }
 
-<!-- ================= MODAL: ÉXITO ================= -->
-@if (mostrarExito()) {
-  <div class="overlay">
-    <div class="modal modal--exito" role="alertdialog" aria-modal="true" aria-labelledby="titulo-exito">
-      <div class="modal__fila">
-        <span class="modal__check" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
-        <p class="modal__texto" id="titulo-exito">¡Usuario Guardado!</p>
+    @if (mostrarModal()) {
+      <div class="overlay" (click)="cerrarModal()">
+        <div class="modal ui-card" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar" (click)="$event.stopPropagation()">
+          <button type="button" class="modal__cerrar" aria-label="Cerrar" (click)="cerrarModal()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="modal__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M12 9v5M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2 id="titulo-confirmar">¿Guardar los cambios?</h2>
+          <p>Confirma que deseas actualizar la información del usuario.</p>
+          <div class="modal__acciones">
+            <button class="ui-btn ui-btn--secondary" type="button" (click)="cerrarModal()">Cancelar</button>
+            <button class="ui-btn ui-btn--primary" type="button" (click)="confirmarGuardado()">Confirmar</button>
+          </div>
+        </div>
       </div>
-      <button type="button" class="modal__boton modal__boton--aceptar" (click)="cerrarExito()">Aceptar</button>
-    </div>
+    }
+
+    @if (mostrarExito()) {
+      <div class="overlay">
+        <div class="modal ui-card" role="alertdialog" aria-modal="true" aria-labelledby="titulo-exito">
+          <span class="modal__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2 id="titulo-exito">¡Usuario Guardado!</h2>
+          <p>Los cambios se registraron correctamente.</p>
+          <div class="modal__acciones">
+            <button class="ui-btn ui-btn--primary" type="button" (click)="cerrarExito()">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    }
   </div>
-}
+</app-admin-layout>

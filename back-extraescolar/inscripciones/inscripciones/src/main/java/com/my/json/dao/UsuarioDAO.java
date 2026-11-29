@@ -68,6 +68,14 @@ public class UsuarioDAO {
         }
     }
 
+    public Usuario buscarPorEmail(String email) throws SQLException {
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement("SELECT * FROM usuarios WHERE email = ?")) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? mapear(rs) : null; }
+        }
+    }
+
     public Usuario crear(Usuario u) throws SQLException {
         String sql = "INSERT INTO usuarios (nombre, apellido_p, apellido_m, email, password, telefono, "
                 + "email_institucional, no_de_control, genero, id_rol, id_carrera) "

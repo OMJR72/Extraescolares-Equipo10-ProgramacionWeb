@@ -1,4 +1,20 @@
-import { Component } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { DatosService } from '../../../core/datos.service';
+import { CarreraApi, GrupoVista } from '../../../core/models';
+import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
+
+const CARRERAS: Record<number, string> = {
+  1: 'Ingenieria Civil',
+  2: 'Ingenieria Electrica',
+  3: 'Ingenieria Quimica',
+  4: 'Ingenieria en Sistemas Computacionales',
+};
 
 interface Grupo {
   nombre: string;
@@ -15,38 +31,172 @@ interface Estudiante {
 }
 
 @Component({
-  imports: [],
+  imports: [FormsModule, EncargadoLayoutComponent],
   selector: 'app-info-grupo',
   styleUrl: './info-grupo.css',
   templateUrl: './info-grupo.html',
 })
 export class InfoGrupo {
-  // Datos de ejemplo: reemplazar por la respuesta de tu servicio HTTP.
+  private readonly location = inject(Location);
+  private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
+  private readonly datos = inject(DatosService);
+  private readonly api = inject(ApiService);
+
+  busqueda = '';
+
   grupo: Grupo = {
-    nombre: 'Danza Avanzada',
-    grupo: '4E',
-    aula: 'I10',
-    horario: '08:00-10:00',
-    cupo: 20,
+    nombre: '',
+    grupo: '',
+    aula: '',
+    horario: '',
+    cupo: 0,
   };
 
-  estudiantes: Estudiante[] = [
-    { nombre: 'José José José', numeroControl: '23160832', carrera: 'ING. Electrica' },
-    { nombre: 'Mario Mario Mario', numeroControl: '23160842', carrera: 'ING. Electrica' },
-    { nombre: 'Lucio Lucio Lucio', numeroControl: '23160852', carrera: 'ING. Cívil' },
-    { nombre: 'Aldo Aldo Aldo', numeroControl: '23160862', carrera: 'ING. Química' },
-    { nombre: 'Maria Maria Maria', numeroControl: '23160872', carrera: 'ING. Sistemas Comp.' },
-  ];
+  estudiantes: Estudiante[] = [];
+  cargando = true;
+  error = '';
+
+  constructor() {
+    this.route.queryParamMap.subscribe((params) => {
+      this.cargarGrupo(Number(params.get('id')) || 0);
+    });
+  }
+
+  get estudiantesFiltrados(): Estudiante[] {
+    const termino = this.busqueda.trim().toLowerCase();
+    if (!termino) {
+      return this.estudiantes;
+    }
+    return this.estudiantes.filter((estudiante) =>
+      [estudiante.nombre, estudiante.numeroControl, estudiante.carrera].some((valor) =>
+        valor.toLowerCase().includes(termino)
+      )
+    );
+  }
 
   regresar(): void {
-    // TODO: navegar a la vista anterior (Router o Location.back()).
+    this.location.back();
   }
 
   descargarPdf(): void {
-    // TODO: llamar al servicio HTTP que genera/descarga el PDF de la lista.
+    const lineas = [
+      `${this.grupo.nombre} - Grupo ${this.grupo.grupo}`,
+      `Horario: ${this.grupo.horario} | Aula: ${this.grupo.aula} | Cupo: ${this.grupo.cupo}`,
+      '',
+      'No.  Nombre  Numero de control  Carrera',
+      ...this.estudiantes.map(
+        (estudiante, indice) =>
+          `${indice + 1}. ${estudiante.nombre} | ${estudiante.numeroControl} | ${estudiante.carrera}`
+      ),
+    ];
+    const contenido = [
+      'BT',
+      '/F1 11 Tf',
+      '50 760 Td',
+      '14 TL',
+      ...lineas.map((linea) => `(${this.escaparPdf(linea)}) Tj T*`),
+      'ET',
+    ].join('\n');
+
+    const objetos = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      `<< /Length ${contenido.length} >>\nstream\n${contenido}\nendstream`,
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    const desplazamientos: number[] = [];
+    objetos.forEach((objeto, indice) => {
+      desplazamientos.push(pdf.length);
+      pdf += `${indice + 1} 0 obj\n${objeto}\nendobj\n`;
+    });
+    const inicioXref = pdf.length;
+    pdf += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
+    desplazamientos.forEach((desplazamiento) => {
+      pdf += `${String(desplazamiento).padStart(10, '0')} 00000 n \n`;
+    });
+    pdf += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF`;
+
+    const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'lista-estudiantes.pdf';
+    enlace.click();
+    URL.revokeObjectURL(url);
   }
 
   cerrarSesion(): void {
-    // TODO: llamar al servicio de autenticación y redirigir al login.
+    this.auth.logout();
+  }
+
+  private cargarGrupo(id: number): void {
+    this.cargando = true;
+    this.error = '';
+
+    forkJoin([
+      this.datos.grupos(),
+      this.datos.listarInscripciones(),
+      this.datos.listarUsuarios(),
+      this.datos.listarCarreras(),
+    ])
+      .pipe(finalize(() => (this.cargando = false)))
+      .subscribe({
+        next: ([grupos, inscripciones, usuarios, carreras]) => {
+          const vista = grupos.find((grupo) => grupo.id === id);
+          if (vista) {
+            this.grupo = this.mapearGrupo(vista);
+          }
+          this.estudiantes = inscripciones
+            .filter((inscripcion) => inscripcion.idGrupo === id)
+            .flatMap((inscripcion) => {
+              const usuario = usuarios.find((item) => item.idUsuario === inscripcion.idUsuario);
+              if (!usuario) {
+                return [];
+              }
+              return [
+                {
+                  nombre: [usuario.nombre, usuario.apellidoP, usuario.apellidoM]
+                    .filter(Boolean)
+                    .join(' '),
+                  numeroControl: usuario.noDeControl || '-',
+                  carrera: this.nombreCarrera(usuario.idCarrera, carreras),
+                },
+              ];
+            });
+        },
+        error: (error: unknown) => {
+          this.estudiantes = [];
+          this.error = this.api.mensaje(error);
+        },
+      });
+  }
+
+  private mapearGrupo(vista: GrupoVista): Grupo {
+    const dias = vista.dias?.length ? vista.dias.join(', ') : '';
+    const horas =
+      vista.horaInicio && vista.horaFin
+        ? `${vista.horaInicio}-${vista.horaFin}`
+        : vista.horaInicio || vista.horaFin || '';
+    return {
+      nombre: vista.actividad,
+      grupo: vista.clave,
+      aula: vista.lugar || 'Por asignar',
+      horario: [dias, horas].filter(Boolean).join(' '),
+      cupo: vista.cupoActual,
+    };
+  }
+
+  private nombreCarrera(id: number | null | undefined, carreras: CarreraApi[]): string {
+    return carreras.find((carrera) => carrera.idCarrera === id)?.nombre ?? (id ? CARRERAS[id] ?? '-' : '-');
+  }
+
+  private escaparPdf(texto: string): string {
+    return texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\\()]/g, '\\$&');
   }
 }

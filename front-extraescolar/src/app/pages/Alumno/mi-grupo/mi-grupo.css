@@ -1,96 +1,167 @@
 .page {
-  font-family: Arial, sans-serif;
-  color: #14182a;
+  color: var(--color-text);
   width: 100%;
+}
+
+.page-header {
+  margin-bottom: var(--space-5);
 }
 
 .page-header h1 {
   font-size: 32px;
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
 }
 
 .page-header p {
-  margin: 0 0 28px;
-  color: #667085;
+  margin: 0;
+  color: var(--color-text-secondary);
   font-size: 17px;
 }
 
 .grupo-card {
-  max-width: 760px;
-  background: #ffffff;
-  border: 1px solid #d9e2f2;
-  border-radius: 10px;
+  max-width: 860px;
   overflow: hidden;
+  animation: aparecer 260ms ease both;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .activity-banner {
-  background: #14182a;
-  color: #ffffff;
-  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--color-dark-soft);
+  color: var(--color-surface);
 }
 
 .activity-banner h2 {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   font-size: 30px;
 }
 
-.badge {
-  display: inline-block;
-  background: #2450d8;
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: bold;
+.banner-icono {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.1);
+  color: #aebcf5;
+}
+
+.banner-icono svg {
+  width: 34px;
+  height: 34px;
+}
+
+.cupo {
+  padding: var(--space-5) var(--space-6) 0;
+}
+
+.cupo-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.cupo-cabecera strong {
+  color: var(--color-text);
+}
+
+.cupo-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-border-soft);
+  overflow: hidden;
+}
+
+.cupo-barra {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-success);
+  transition: width var(--transition);
 }
 
 .detalles {
   margin: 0;
-  padding: 12px 32px 24px;
+  padding: var(--space-5) var(--space-6);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 32px;
+  gap: var(--space-4) var(--space-6);
 }
 
 .detalles div {
-  border-bottom: 1px solid #e8eef8;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.detalles div:last-child {
+  grid-column: 1 / -1;
 }
 
 .detalles dt {
-  color: #8991a3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
   font-size: 14px;
-  margin-bottom: 6px;
+}
+
+.detalles dt svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
 }
 
 .detalles dd {
   margin: 0;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .acciones {
-  padding: 0 32px 30px;
+  padding: 0 var(--space-6) var(--space-6);
 }
 
-.download-button {
-  border: none;
-  background: #2450d8;
-  color: #ffffff;
-  border-radius: 8px;
-  padding: 13px 22px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
+.acciones button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.download-button:hover {
-  background: #1b3fa9;
+.acciones button svg {
+  width: 19px;
+  height: 19px;
 }
 
 .mensaje {
-  color: #2e7d32;
-  font-size: 15px;
-  margin: 14px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0 var(--space-3);
+  animation: aparecer 220ms ease both;
+}
+
+.mensaje svg {
+  width: 15px;
+  height: 15px;
 }
 
 @media (max-width: 768px) {
@@ -103,17 +174,31 @@
   }
 
   .activity-banner,
+  .cupo,
   .detalles,
   .acciones {
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+  }
+
+  .activity-banner h2 {
+    font-size: 24px;
+  }
+
+  .banner-icono {
+    display: none;
   }
 
   .detalles {
     grid-template-columns: 1fr;
   }
 
-  .activity-banner h2 {
-    font-size: 24px;
+  .detalles div:last-child {
+    grid-column: auto;
+  }
+
+  .mensaje {
+    display: flex;
+    margin-left: 0;
   }
 }

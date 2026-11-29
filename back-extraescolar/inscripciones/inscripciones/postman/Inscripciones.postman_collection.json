@@ -1190,7 +1190,7 @@
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/inscripciones-1.0-SNAPSHOT" },
+    { "key": "baseUrl", "value": "https://extraescolares-nk1x.onrender.com" },
     { "key": "id", "value": "1" },
     { "key": "idActividad", "value": "1" },
     { "key": "idRequisito", "value": "1" },

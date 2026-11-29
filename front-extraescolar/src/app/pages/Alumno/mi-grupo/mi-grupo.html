@@ -1,45 +1,64 @@
 <section class="page">
-
   <header class="page-header">
     <h1>Mi grupo</h1>
     <p>Información de la actividad complementaria en la que estás inscrito.</p>
   </header>
 
-  <div class="grupo-card">
+  <div class="grupo-card ui-card" [attr.aria-busy]="cargando">
     <div class="activity-banner">
-      <span class="badge">Actividad inscrita</span>
-      <h2>{{ grupo.actividad }}</h2>
+      <div>
+        <span [class]="inscrito ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
+          {{ inscrito ? 'Actividad inscrita' : 'Sin inscripción' }}
+        </span>
+        <h2>{{ grupo.actividad }}</h2>
+      </div>
+      <div class="banner-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"
+            fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="cupo">
+      <div class="cupo-cabecera">
+        <span>Ocupación del grupo</span>
+        <strong>{{ grupo.cupo }}</strong>
+      </div>
+      <div class="cupo-track" role="progressbar" [attr.aria-valuenow]="porcentajeCupo" aria-valuemin="0" aria-valuemax="100">
+        <span class="cupo-barra" [style.width.%]="porcentajeCupo"></span>
+      </div>
     </div>
 
     <dl class="detalles">
-      <div>
-        <dt>Encargado</dt>
-        <dd>{{ grupo.encargado }}</dd>
-      </div>
-      <div>
-        <dt>Grupo</dt>
-        <dd>{{ grupo.grupo }}</dd>
-      </div>
-      <div>
-        <dt>Aula</dt>
-        <dd>{{ grupo.aula }}</dd>
-      </div>
-      <div>
-        <dt>Horario</dt>
-        <dd>{{ grupo.horario }}</dd>
-      </div>
-      <div>
-        <dt>Cupo</dt>
-        <dd>{{ grupo.cupo }}</dd>
+      <div *ngFor="let detalle of detalles">
+        <dt>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="detalle.ruta" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          {{ detalle.etiqueta }}
+        </dt>
+        <dd>{{ detalle.valor }}</dd>
       </div>
     </dl>
 
     <div class="acciones">
-      <button type="button" class="download-button" (click)="descargarHorario()">
-        Descargar horario en PDF
+      <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
+      <button type="button" class="ui-btn ui-btn--primary" (click)="descargarHorario()" [disabled]="descargando">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {{ descargando ? 'Preparando horario…' : 'Descargar horario en PDF' }}
       </button>
-      <p *ngIf="mensaje" class="mensaje">{{ mensaje }}</p>
+      <p *ngIf="mensaje" class="mensaje ui-badge ui-badge--success" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        {{ mensaje }}
+      </p>
     </div>
   </div>
-
 </section>

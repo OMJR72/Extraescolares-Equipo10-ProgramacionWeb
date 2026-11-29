@@ -1,18 +1,72 @@
-<section class="page">
-
+<section class="page" [attr.aria-busy]="cargando">
   <header class="foro-header">
-    <span>Foro de la actividad</span>
-    <h1>{{ actividad }}</h1>
+    <div>
+      <span class="foro-etiqueta">Foro de la actividad</span>
+      <h1>{{ actividad }}</h1>
+      <p class="foro-subtitulo">Avisos y novedades para todos los integrantes del grupo.</p>
+      <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
+    </div>
+    <span class="ui-badge ui-badge--success"><span class="punto"></span> Activo</span>
   </header>
 
-  <div class="avisos">
-    <article class="aviso" *ngFor="let aviso of avisos">
-      <div class="aviso-topo">
-        <span class="autor">{{ aviso.autor }}</span>
-        <time class="fecha">{{ aviso.fecha }}</time>
+  <div class="toolbar ui-card">
+    <div class="campo-busqueda">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="m20 20-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <input class="ui-input" type="search" placeholder="Buscar avisos…" aria-label="Buscar avisos" [(ngModel)]="busqueda" />
+    </div>
+
+    <label class="campo">
+      <span>Por autor</span>
+      <select class="ui-input" [(ngModel)]="autorSeleccionado">
+        <option *ngFor="let autor of autores" [value]="autor">{{ autor }}</option>
+      </select>
+    </label>
+
+    <label class="campo">
+      <span>Ordenar</span>
+      <select class="ui-input" [(ngModel)]="orden">
+        <option value="recientes">Más recientes</option>
+        <option value="antiguos">Más antiguos</option>
+      </select>
+    </label>
+
+    <button type="button" class="ui-btn ui-btn--ghost" *ngIf="hayFiltros" (click)="limpiarFiltros()">Limpiar</button>
+  </div>
+
+  <p class="contador" aria-live="polite">
+    {{ avisosFiltrados.length }} {{ avisosFiltrados.length === 1 ? 'aviso' : 'avisos' }}
+  </p>
+
+  <div class="avisos" *ngIf="avisosFiltrados.length; else sinAvisos">
+    <article class="aviso ui-card" *ngFor="let aviso of avisosFiltrados">
+      <div class="avatar" [class.avatar--coordinacion]="esCoordinacion(aviso.autor)" aria-hidden="true">
+        {{ iniciales(aviso.autor) }}
       </div>
-      <p class="contenido">{{ aviso.contenido }}</p>
+      <div class="aviso-contenido">
+        <div class="aviso-topo">
+          <div>
+            <span class="autor">{{ aviso.autor }}</span>
+            <span class="ui-badge ui-badge--info" *ngIf="esCoordinacion(aviso.autor)">Coordinación</span>
+            <span class="ui-badge ui-badge--warning" *ngIf="esReciente(aviso)">Reciente</span>
+          </div>
+          <time class="fecha">{{ aviso.fecha }}</time>
+        </div>
+        <p class="contenido">{{ aviso.contenido }}</p>
+      </div>
     </article>
   </div>
 
+  <ng-template #sinAvisos>
+    <div class="vacio ui-card">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 4h16v12H8l-4 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+      <h2>No hay avisos</h2>
+      <p>Prueba con otra búsqueda o limpia los filtros.</p>
+      <button type="button" class="ui-btn ui-btn--secondary" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+  </ng-template>
 </section>

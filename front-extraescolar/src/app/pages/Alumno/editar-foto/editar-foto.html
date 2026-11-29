@@ -5,7 +5,7 @@
     <p>Selecciona una imagen desde tu equipo o usa la cámara si tu dispositivo la admite.</p>
   </header>
 
-  <div class="foto-card">
+  <div class="foto-card" [attr.aria-busy]="cargando">
     <div class="preview">
       <img *ngIf="preview" [src]="preview" alt="Vista previa de la foto de perfil">
       <div *ngIf="!preview" class="placeholder">Vista previa</div>
@@ -29,7 +29,9 @@
       «Tomar foto» usa la cámara en dispositivos compatibles. En escritorio abre el selector de archivos.
     </p>
 
-    <button type="button" class="guardar" (click)="guardar()">Guardar</button>
+    <button type="button" class="guardar" (click)="guardar()" [disabled]="guardando">
+      {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
     <p *ngIf="mensaje" class="mensaje">{{ mensaje }}</p>
   </div>
 

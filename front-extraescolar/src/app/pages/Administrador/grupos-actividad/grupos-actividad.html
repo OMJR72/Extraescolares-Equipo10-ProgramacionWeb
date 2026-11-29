@@ -1,93 +1,44 @@
-<div class="pagina">
-  <!-- ===== Barra lateral ===== -->
-  <aside class="barra-lateral">
-    <div class="marca">
-      <img class="logo" src="logo.png" alt="Logo del ITO" width="64" height="64" />
-      <span class="marca-texto">Complementarias</span>
-    </div>
+<app-admin-layout>
+  <section class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Grupos de {{ categoria() || 'actividades' }}</p>
+        <h1>Grupos de {{ nombreActividad() }}</h1>
+        <p class="subtitulo">Administra los grupos, horarios, cupos y encargados de la actividad.</p>
+      </div>
+      <span class="ui-badge ui-badge--info">{{ grupos().length }} grupos</span>
+    </header>
 
-    <nav class="menu" aria-label="Menú principal">
-      <p class="menu-titulo">Menu Principal</p>
-
-      <a class="menu-item" routerLink="/administrar-usuario">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
-          <circle cx="8" cy="8" r="3.5" />
-          <path d="M1.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v1h-13z" />
-          <rect x="16" y="7" width="6.5" height="2" rx="1" />
-          <rect x="16" y="11" width="6.5" height="2" rx="1" />
-          <rect x="16" y="15" width="6.5" height="2" rx="1" />
-        </svg>
-        <span>Administrar Usuario</span>
-      </a>
-
-      <a class="menu-item activo" routerLink="/administrar-actividades" aria-current="page">
-        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
-          <path d="M12 3 0.8 8.5 12 14l9.2-4.5V16h2V8.5z" />
-          <path d="M5 12.8V17c0 1.6 3.1 3 7 3s7-1.4 7-3v-4.2l-7 3.4z" />
-        </svg>
-        <span>Administrar Actividades</span>
-      </a>
-    </nav>
-
-    <button type="button" class="btn-cerrar-sesion" (click)="cerrarSesion()">
-      <span>Cerrar<br />sesión</span>
-      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5" />
-        <path d="M9 12h11" />
-        <path d="m16 8 4 4-4 4" />
-      </svg>
-    </button>
-  </aside>
-
-  <!-- ===== Contenido ===== -->
-  <main class="contenido">
-    <h1>Grupos {{ nombreActividad() }}</h1>
-
-    <section class="barra-herramientas" aria-label="Búsqueda y filtros">
+    <section class="barra ui-card" aria-label="Búsqueda y filtros">
       <div class="buscador">
-        <input
-          type="search"
-          placeholder="Buscar"
-          aria-label="Buscar grupos"
-          [value]="busqueda()"
-          (input)="onBuscar($event)"
-        />
-        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7.5" />
-          <path d="m20.5 20.5-4.2-4.2" />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
+        <input class="ui-input" type="search" placeholder="Buscar grupo" aria-label="Buscar grupos"
+          [value]="busqueda()" (input)="onBuscar($event)" />
       </div>
 
       <div class="filtro">
-        <div class="filtro-botones">
-          <button type="button" class="btn-filtro" aria-label="Filtrar por campo" (click)="alternarMenuFiltro()">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 4h18l-7 8.5V20l-4-2v-5.5z" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="btn-filtro btn-filtro-flecha"
-            aria-label="Elegir campo de filtro"
-            aria-haspopup="true"
-            [attr.aria-expanded]="menuFiltro()"
-            (click)="alternarMenuFiltro()"
-          >
-            <span class="chevron"></span>
-          </button>
-        </div>
-
+        <button class="ui-btn ui-btn--secondary" type="button" title="Elegir campo de filtro"
+          aria-label="Elegir campo de filtro" aria-haspopup="true" [attr.aria-expanded]="menuFiltro()"
+          (click)="alternarMenuFiltro()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18l-7 8.5V20l-4-2v-5.5z" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linejoin="round" />
+          </svg>
+          {{ campoFiltroActual() }}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
         @if (menuFiltro()) {
-          <ul class="filtro-menu" role="menu" aria-label="Filtrar por">
+          <ul class="menu-filtro ui-card" role="menu" aria-label="Filtrar por">
             @for (op of opcionesFiltro; track op.valor) {
               <li role="none">
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  [attr.aria-checked]="campoFiltro() === op.valor"
-                  [class.elegida]="campoFiltro() === op.valor"
-                  (click)="elegirCampoFiltro(op.valor)"
-                >
+                <button type="button" role="menuitemradio" [attr.aria-checked]="campoFiltro() === op.valor"
+                  [class.elegida]="campoFiltro() === op.valor" (click)="elegirCampoFiltro(op.valor)">
                   {{ op.etiqueta }}
                 </button>
               </li>
@@ -96,42 +47,62 @@
         }
       </div>
 
-      <button type="button" class="btn-agregar" aria-label="Crear nuevo grupo" title="Crear nuevo grupo" (click)="abrirCrear()">
-        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 7.5v9M7.5 12h9" />
+      @if (hayFiltrosUi()) {
+        <button class="ui-btn ui-btn--ghost" type="button" (click)="limpiarFiltrosUi()">Limpiar filtros</button>
+      }
+
+      <button class="ui-btn ui-btn--primary" type="button" title="Crear nuevo grupo" (click)="abrirCrear()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
+        Nuevo grupo
       </button>
     </section>
 
-    <section class="acciones" aria-label="Acciones sobre el grupo seleccionado">
-      <button type="button" class="btn-accion btn-editar" aria-label="Editar grupo seleccionado" title="Editar" [disabled]="!puedeEditar()" (click)="abrirEditar()">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6" />
-          <path d="m17.5 3.5 3 3L12 15l-4 1 1-4z" />
-        </svg>
-      </button>
-
-      <button type="button" class="btn-accion btn-eliminar" aria-label="Eliminar grupos seleccionados" title="Eliminar" [disabled]="!puedeEliminar()" (click)="pedirConfirmacionEliminar()">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
-        </svg>
-      </button>
-
-      <button type="button" class="btn-accion btn-ver" aria-label="Ver información del grupo seleccionado" title="Ver información" [disabled]="!puedeVer()" (click)="verGrupo()">
-        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
-          <circle cx="12" cy="12" r="3.2" />
-        </svg>
-      </button>
+    <section class="acciones ui-card" aria-label="Acciones sobre los grupos seleccionados">
+      <div>
+        <strong>{{ seleccionadosResumen() }}</strong>
+        <span>Selecciona uno para editar o ver su información.</span>
+      </div>
+      <div class="acciones-botones">
+        <button class="ui-btn ui-btn--secondary" type="button" title="Editar grupo seleccionado"
+          [disabled]="!puedeEditar()" (click)="abrirEditar()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="m18.5 3.5 2 2L11 15l-3 1 1-3z" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linejoin="round" />
+          </svg>
+          Editar
+        </button>
+        <button class="ui-btn ui-btn--danger" type="button" title="Eliminar grupos seleccionados"
+          [disabled]="!puedeEliminar()" (click)="pedirConfirmacionEliminar()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          Eliminar
+        </button>
+        <button class="ui-btn ui-btn--primary" type="button" title="Ver información del grupo seleccionado"
+          [disabled]="!puedeVer()" (click)="verGrupo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12z" fill="none" stroke="currentColor"
+              stroke-width="1.8" />
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+          Ver información
+        </button>
+      </div>
     </section>
 
-    <section class="panel" aria-label="Lista de grupos">
+    <section class="panel ui-card" aria-label="Lista de grupos">
       <div class="tabla-scroll">
-        <table class="tabla">
+        <table>
           <thead>
             <tr>
-              <th scope="col" class="col-check"><span class="sr-only">Seleccionar</span></th>
+              <th scope="col" class="col-check"><span class="ui-sr-only">Seleccionar</span></th>
               <th scope="col">Clave</th>
               <th scope="col">Nivel</th>
               <th scope="col">Horario</th>
@@ -145,75 +116,101 @@
           <tbody>
             @for (g of gruposPagina(); track g.id) {
               <tr [class.seleccionada]="estaSeleccionado(g.id)">
-                <td class="col-check">
-                  <input
-                    type="checkbox"
-                    [checked]="estaSeleccionado(g.id)"
-                    [attr.aria-label]="'Seleccionar grupo ' + g.clave"
-                    (change)="alternarSeleccion(g.id)"
-                  />
+                <td class="col-check" data-label="Seleccionar">
+                  <label class="check-caja">
+                    <input type="checkbox" [checked]="estaSeleccionado(g.id)"
+                      [attr.aria-label]="'Seleccionar grupo ' + g.clave" (change)="alternarSeleccion(g.id)" />
+                    <span class="ui-sr-only">Seleccionar grupo {{ g.clave }}</span>
+                  </label>
                 </td>
-                <td>{{ g.clave }}</td>
-                <td>{{ g.nivel || '—' }}</td>
-                <td>{{ formatearHorario(g) }}</td>
-                <td>{{ g.encargado }}</td>
-                <td>{{ g.cupoActual }}/{{ g.cupoMaximo }}</td>
-                <td>{{ g.genero }}</td>
-                <td>{{ g.lugar }}</td>
-                <td>{{ g.requisitos || '—' }}</td>
+                <td class="clave" data-label="Clave">{{ g.clave }}</td>
+                <td data-label="Nivel">
+                  @if (g.nivel) {
+                    <span class="ui-badge ui-badge--info">{{ g.nivel }}</span>
+                  } @else {
+                    <span class="ui-badge ui-badge--warning">Sin nivel</span>
+                  }
+                </td>
+                <td data-label="Horario">{{ formatearHorario(g) }}</td>
+                <td data-label="Encargado">{{ g.encargado }}</td>
+                <td data-label="Cupo">
+                  <span class="cupo-texto">{{ g.cupoActual }}/{{ g.cupoMaximo }}</span>
+                  <span class="cupo-track" aria-hidden="true">
+                    <span [attr.class]="'cupo-barra ' + claseCupo(g)" [style.width.%]="porcentajeCupo(g)"></span>
+                  </span>
+                </td>
+                <td data-label="Género"><span class="ui-badge ui-badge--success">{{ g.genero }}</span></td>
+                <td data-label="Lugar">{{ g.lugar }}</td>
+                <td class="requisitos" data-label="Requisitos">{{ g.requisitos || 'Sin requisitos' }}</td>
               </tr>
             } @empty {
-              <tr class="fila-vacia">
-                <td colspan="9">No hay grupos para mostrar. Usa el botón «+» para crear uno.</td>
+              <tr>
+                <td colspan="9">
+                  <div class="vacio">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+                      <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                    <h3>No hay grupos para mostrar</h3>
+                    <p>Prueba con otra búsqueda o crea un grupo nuevo.</p>
+                    <div class="acciones-modal">
+                      @if (hayFiltrosUi()) {
+                        <button class="ui-btn ui-btn--secondary" type="button" (click)="limpiarFiltrosUi()">Limpiar filtros</button>
+                      }
+                      <button class="ui-btn ui-btn--primary" type="button" (click)="abrirCrear()">Crear grupo</button>
+                    </div>
+                  </div>
+                </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
 
-      <nav class="paginacion" aria-label="Paginación">
+      <nav class="paginacion" aria-label="Paginación de grupos">
         @for (p of paginasVisibles(); track $index) {
           @if (p.puntos) {
-            <span class="puntos" aria-hidden="true">…</span>
+            <span class="puntos" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="5" cy="12" r="1.7" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.7" fill="currentColor" />
+              </svg>
+            </span>
           } @else {
-            <button
-              type="button"
-              [class.activa]="p.valor === paginaActual()"
-              [attr.aria-current]="p.valor === paginaActual() ? 'page' : null"
-              (click)="irAPagina(p.valor)"
-            >
+            <button type="button" [class.actual]="p.valor === paginaActual()"
+              [attr.aria-current]="p.valor === paginaActual() ? 'page' : null" (click)="irAPagina(p.valor)">
               {{ p.valor }}
             </button>
           }
         }
       </nav>
     </section>
-  </main>
-</div>
+  </section>
 
-<!-- ===== Modal: crear / modificar grupo ===== -->
-@if (mostrarModal()) {
-  <div class="overlay">
-    <div class="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
-      <header class="ventana-cabecera">
-        <h2 id="titulo-modal">{{ modo() === 'crear' ? 'Crear nuevo grupo' : 'Modificar Grupo' }}</h2>
-        <button type="button" class="btn-x" aria-label="Cerrar" (click)="cerrarModal()">&times;</button>
-      </header>
+  @if (mostrarModal()) {
+    <div class="overlay">
+      <div class="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+        <header>
+          <h2 id="titulo-modal">{{ modo() === 'crear' ? 'Crear nuevo grupo' : 'Modificar grupo' }}</h2>
+          <button class="cerrar" type="button" aria-label="Cerrar" title="Cerrar" (click)="cerrarModal()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
 
-      <form class="formulario" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
-        <div class="fila">
-          <label for="clave">Clave:</label>
-          <div class="campo">
-            <input id="clave" type="text" formControlName="clave" maxlength="10" autocomplete="off" />
+        <form class="formulario" [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+          <label class="campo" for="clave">
+            <span>Clave</span>
+            <input id="clave" class="ui-input" type="text" formControlName="clave" maxlength="10" autocomplete="off" />
             @if (invalido('clave')) {
-              <p class="error">La clave es obligatoria.</p>
+              <span class="error">La clave es obligatoria.</span>
             }
-          </div>
-        </div>
+          </label>
 
-        <div class="fila">
-          <span class="etiqueta" id="etiqueta-horario">Horario:</span>
           <div class="campo">
+            <span class="etiqueta" id="etiqueta-horario">Horario</span>
             <div class="dias" role="group" aria-labelledby="etiqueta-horario" formGroupName="dias">
               @for (d of dias; track d.clave) {
                 <label class="dia">
@@ -223,164 +220,192 @@
               }
             </div>
             @if (intentoEnvio() && formulario.hasError('sinDias')) {
-              <p class="error">Marca al menos un día.</p>
+              <span class="error">Marca al menos un día.</span>
             }
           </div>
-        </div>
 
-        <div class="bloque">
           <div class="fila-doble">
-            <div class="par">
-              <label for="horaInicio">Hora de inicio:</label>
-              <div class="contador">
-                <input id="horaInicio" type="number" min="0" max="23" formControlName="horaInicio" />
-                <div class="flechas">
-                  <button type="button" class="sube" aria-label="Aumentar hora de inicio" (click)="ajustar('horaInicio', 1, 0, 23)"></button>
-                  <button type="button" class="baja" aria-label="Disminuir hora de inicio" (click)="ajustar('horaInicio', -1, 0, 23)"></button>
-                </div>
-              </div>
-            </div>
-            <div class="par">
-              <label for="horaFin">Hora de fin:</label>
-              <div class="contador">
-                <input id="horaFin" type="number" min="0" max="23" formControlName="horaFin" />
-                <div class="flechas">
-                  <button type="button" class="sube" aria-label="Aumentar hora de fin" (click)="ajustar('horaFin', 1, 0, 23)"></button>
-                  <button type="button" class="baja" aria-label="Disminuir hora de fin" (click)="ajustar('horaFin', -1, 0, 23)"></button>
-                </div>
-              </div>
-            </div>
-          </div>
-          @if (intentoEnvio() && formulario.hasError('horaInvalida')) {
-            <p class="error">La hora de fin debe ser mayor que la de inicio.</p>
-          }
-        </div>
+            <label class="campo" for="horaInicio">
+              <span>Hora de inicio</span>
+              <span class="contador">
+                <input id="horaInicio" class="ui-input" type="number" min="0" max="23" formControlName="horaInicio" />
+                <span class="flechas">
+                  <button type="button" aria-label="Aumentar hora de inicio" (click)="ajustar('horaInicio', 1, 0, 23)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button type="button" aria-label="Disminuir hora de inicio" (click)="ajustar('horaInicio', -1, 0, 23)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </span>
+              </span>
+            </label>
 
-        <div class="fila">
-          <label for="nivel">Nivel:</label>
-          <div class="campo">
-            <select id="nivel" formControlName="nivel" [class.por-defecto]="formulario.controls.nivel.value === ''">
-              <option value="">Ninguno (no tiene)</option>
-              @for (n of niveles; track n) {
-                <option [value]="n">{{ n }}</option>
-              }
-            </select>
+            <label class="campo" for="horaFin">
+              <span>Hora de fin</span>
+              <span class="contador">
+                <input id="horaFin" class="ui-input" type="number" min="0" max="23" formControlName="horaFin" />
+                <span class="flechas">
+                  <button type="button" aria-label="Aumentar hora de fin" (click)="ajustar('horaFin', 1, 0, 23)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button type="button" aria-label="Disminuir hora de fin" (click)="ajustar('horaFin', -1, 0, 23)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </span>
+              </span>
+            </label>
+            @if (intentoEnvio() && formulario.hasError('horaInvalida')) {
+              <span class="error">La hora de fin debe ser mayor que la de inicio.</span>
+            }
           </div>
-        </div>
 
-        <div class="fila">
-          <label for="encargado">Encargado:</label>
-          <div class="campo">
-            <select id="encargado" formControlName="encargado">
-              <option value="" disabled></option>
-              @for (e of encargados(); track e) {
-                <option [value]="e">{{ e }}</option>
-              }
-            </select>
+          <label class="campo" for="nivel">
+            <span>Nivel</span>
+            <span class="select">
+              <select id="nivel" class="ui-input" formControlName="nivel" [class.por-defecto]="formulario.controls.nivel.value === ''">
+                <option value="">Ninguno (no tiene)</option>
+                @for (n of niveles; track n) {
+                  <option [value]="n">{{ n }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
+          </label>
+
+          <label class="campo" for="encargado">
+            <span>Encargado</span>
+            <span class="select">
+              <select id="encargado" class="ui-input" formControlName="encargado">
+                <option value="" disabled>Selecciona un encargado</option>
+                @for (e of encargados(); track e) {
+                  <option [value]="e">{{ e }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
             @if (invalido('encargado')) {
-              <p class="error">Selecciona un encargado.</p>
+              <span class="error">Selecciona un encargado.</span>
             }
-          </div>
-        </div>
+          </label>
 
-        <div class="bloque">
           <div class="fila-doble">
-            <div class="par">
-              <label for="cupoMinimo">Cupo mínimo:</label>
-              <div class="contador">
-                <input id="cupoMinimo" type="number" min="1" formControlName="cupoMinimo" />
-                <div class="flechas">
-                  <button type="button" class="sube" aria-label="Aumentar cupo mínimo" (click)="ajustar('cupoMinimo', 1, 1, 999)"></button>
-                  <button type="button" class="baja" aria-label="Disminuir cupo mínimo" (click)="ajustar('cupoMinimo', -1, 1, 999)"></button>
-                </div>
-              </div>
-            </div>
-            <div class="par">
-              <label for="cupoMaximo">Cupo máximo:</label>
-              <div class="contador">
-                <input id="cupoMaximo" type="number" min="1" formControlName="cupoMaximo" />
-                <div class="flechas">
-                  <button type="button" class="sube" aria-label="Aumentar cupo máximo" (click)="ajustar('cupoMaximo', 1, 1, 999)"></button>
-                  <button type="button" class="baja" aria-label="Disminuir cupo máximo" (click)="ajustar('cupoMaximo', -1, 1, 999)"></button>
-                </div>
-              </div>
-            </div>
-          </div>
-          @if (intentoEnvio() && formulario.hasError('cupoInvalido')) {
-            <p class="error">El cupo máximo debe ser mayor o igual al mínimo.</p>
-          }
-        </div>
+            <label class="campo" for="cupoMinimo">
+              <span>Cupo mínimo</span>
+              <span class="contador">
+                <input id="cupoMinimo" class="ui-input" type="number" min="1" formControlName="cupoMinimo" />
+                <span class="flechas">
+                  <button type="button" aria-label="Aumentar cupo mínimo" (click)="ajustar('cupoMinimo', 1, 1, 999)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button type="button" aria-label="Disminuir cupo mínimo" (click)="ajustar('cupoMinimo', -1, 1, 999)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </span>
+              </span>
+            </label>
 
-        <div class="fila">
-          <label for="genero">Género:</label>
-          <div class="campo">
-            <select id="genero" formControlName="genero" [class.por-defecto]="formulario.controls.genero.value === 'Mixto'">
-              @for (g of generos; track g) {
-                <option [value]="g">{{ g }}</option>
-              }
-            </select>
-          </div>
-        </div>
-
-        <div class="fila">
-          <label for="lugar">Lugar:</label>
-          <div class="campo">
-            <input id="lugar" type="text" formControlName="lugar" autocomplete="off" />
-            @if (invalido('lugar')) {
-              <p class="error">El lugar es obligatorio.</p>
+            <label class="campo" for="cupoMaximo">
+              <span>Cupo máximo</span>
+              <span class="contador">
+                <input id="cupoMaximo" class="ui-input" type="number" min="1" formControlName="cupoMaximo" />
+                <span class="flechas">
+                  <button type="button" aria-label="Aumentar cupo máximo" (click)="ajustar('cupoMaximo', 1, 1, 999)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button type="button" aria-label="Disminuir cupo máximo" (click)="ajustar('cupoMaximo', -1, 1, 999)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </span>
+              </span>
+            </label>
+            @if (intentoEnvio() && formulario.hasError('cupoInvalido')) {
+              <span class="error">El cupo máximo debe ser mayor o igual al mínimo.</span>
             }
           </div>
-        </div>
 
-        <div class="fila fila-alta">
-          <label for="requisitos">Requisitos (opcional):</label>
-          <div class="campo">
-            <textarea id="requisitos" rows="4" formControlName="requisitos"></textarea>
+          <label class="campo" for="genero">
+            <span>Género</span>
+            <span class="select">
+              <select id="genero" class="ui-input" formControlName="genero" [class.por-defecto]="formulario.controls.genero.value === 'Mixto'">
+                @for (g of generos; track g) {
+                  <option [value]="g">{{ g }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
+          </label>
+
+          <label class="campo" for="lugar">
+            <span>Lugar</span>
+            <input id="lugar" class="ui-input" type="text" formControlName="lugar" autocomplete="off" />
+            @if (invalido('lugar')) {
+              <span class="error">El lugar es obligatorio.</span>
+            }
+          </label>
+
+          <label class="campo" for="requisitos">
+            <span>Requisitos (opcional)</span>
+            <textarea id="requisitos" class="ui-input textarea" rows="4" formControlName="requisitos"></textarea>
+          </label>
+
+          <div class="acciones-modal">
+            <button class="ui-btn ui-btn--secondary" type="button" (click)="cerrarModal()">Cancelar</button>
+            <button class="ui-btn ui-btn--primary" type="submit">
+              {{ modo() === 'crear' ? 'Crear' : 'Guardar' }}
+            </button>
           </div>
-        </div>
-
-        <div class="botones-modal">
-          <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn-guardar">{{ modo() === 'crear' ? 'Crear' : 'Guardar' }}</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
-  </div>
-}
+  }
 
-<!-- ===== Modal: confirmar eliminación ===== -->
-@if (mostrarConfirmarEliminar()) {
-  <div class="overlay">
-    <div class="ventana ventana-chica" role="alertdialog" aria-modal="true" aria-labelledby="titulo-eliminar">
-      <div class="mensaje">
+  @if (mostrarConfirmarEliminar()) {
+    <div class="overlay">
+      <div class="ventana ventana-chica" role="alertdialog" aria-modal="true" aria-labelledby="titulo-eliminar">
+        <button class="cerrar" type="button" aria-label="Cerrar" title="Cerrar" (click)="cerrarConfirmarEliminar()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="check check--peligro" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M12 10v5M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
         <h2 id="titulo-eliminar">
           {{ seleccionados().size === 1 ? '¿Eliminar el grupo seleccionado?' : '¿Eliminar los ' + seleccionados().size + ' grupos seleccionados?' }}
         </h2>
         <p>Esta acción no se puede deshacer.</p>
-        <div class="botones-modal botones-centro">
-          <button type="button" class="btn-cancelar" (click)="cerrarConfirmarEliminar()">Cancelar</button>
-          <button type="button" class="btn-eliminar-confirmar" (click)="confirmarEliminar()">Eliminar</button>
+        <div class="acciones-modal">
+          <button class="ui-btn ui-btn--secondary" type="button" (click)="cerrarConfirmarEliminar()">Cancelar</button>
+          <button class="ui-btn ui-btn--danger" type="button" (click)="confirmarEliminar()">Eliminar</button>
         </div>
       </div>
     </div>
-  </div>
-}
+  }
 
-<!-- ===== Modal: éxito ===== -->
-@if (mostrarExito()) {
-  <div class="overlay">
-    <div class="ventana ventana-chica" role="alertdialog" aria-modal="true" aria-labelledby="titulo-exito">
-      <div class="mensaje">
+  @if (mostrarExito()) {
+    <div class="overlay">
+      <div class="ventana ventana-chica" role="alertdialog" aria-modal="true" aria-labelledby="titulo-exito">
         <div class="check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          <svg viewBox="0 0 24 24">
+            <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+              stroke-linejoin="round" />
           </svg>
         </div>
         <h2 id="titulo-exito">{{ mensajeExito() }}</h2>
-        <div class="botones-modal botones-centro">
-          <button type="button" class="btn-guardar" (click)="cerrarExito()">Aceptar</button>
-        </div>
+        <button class="ui-btn ui-btn--primary" type="button" (click)="cerrarExito()">Aceptar</button>
       </div>
     </div>
-  </div>
-}
+  }
+</app-admin-layout>

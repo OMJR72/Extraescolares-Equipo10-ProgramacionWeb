@@ -1,45 +1,55 @@
 <section class="page">
-
   <header class="page-header">
     <h1>Mi perfil</h1>
     <p>Consulta y actualiza tus datos personales.</p>
+    <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
   </header>
 
-  <div class="perfil-card">
+  <div class="perfil-card ui-card" [attr.aria-busy]="cargando">
+    <div class="portada"></div>
+
     <div class="foto">
-      <div class="avatar">{{ iniciales }}</div>
+      <div class="avatar" aria-hidden="true">{{ iniciales }}</div>
+      <span class="ui-badge ui-badge--info">Estudiante</span>
       <h2>{{ perfil.nombre }}</h2>
-      <p>Estudiante</p>
+      <p>{{ perfil.carrera }}</p>
     </div>
 
     <dl class="datos">
-      <div>
-        <dt>Nombre</dt>
-        <dd>{{ perfil.nombre }}</dd>
-      </div>
-      <div>
-        <dt>Teléfono</dt>
-        <dd>{{ perfil.telefono }}</dd>
-      </div>
-      <div>
-        <dt>Correo</dt>
-        <dd>{{ perfil.correo }}</dd>
-      </div>
-      <div>
-        <dt>Correo adicional</dt>
-        <dd>{{ perfil.correoAdicional }}</dd>
-      </div>
-      <div>
-        <dt>Carrera</dt>
-        <dd>{{ perfil.carrera }}</dd>
+      <div *ngFor="let dato of datos">
+        <dt>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="dato.ruta" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          {{ dato.etiqueta }}
+        </dt>
+        <dd>{{ dato.valor }}</dd>
       </div>
     </dl>
 
     <div class="acciones">
-      <a routerLink="/alumno/editar-informacion" class="accion primaria">Editar información adicional</a>
-      <a routerLink="/alumno/cambiar-contrasena" class="accion secundaria">Cambiar contraseña</a>
-      <a routerLink="/alumno/editar-foto" class="accion secundaria">Editar foto de perfil</a>
+      <a routerLink="/alumno/editar-informacion" class="ui-btn ui-btn--primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Editar información adicional
+      </a>
+      <a routerLink="/alumno/cambiar-contrasena" class="ui-btn ui-btn--secondary">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Cambiar contraseña
+      </a>
+      <a routerLink="/alumno/editar-foto" class="ui-btn ui-btn--secondary">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h4l2-2h4l2 2h4v14H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Editar foto de perfil
+      </a>
     </div>
   </div>
-
 </section>

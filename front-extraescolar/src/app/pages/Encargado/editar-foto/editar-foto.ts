@@ -1,19 +1,30 @@
-import { Component, ElementRef, OnDestroy, viewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, ElementRef, OnDestroy, inject, viewChild } from '@angular/core';
+import { finalize } from 'rxjs';
+import { ApiService } from '../../../core/api.service';
+import { AuthService } from '../../../core/auth.service';
+import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
 
 @Component({
-  imports: [],
+  imports: [EncargadoLayoutComponent],
   selector: 'app-editar-foto',
   styleUrl: './editar-foto.css',
   templateUrl: './editar-foto.html',
 })
 export class EditarFoto implements OnDestroy {
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+  private readonly location = inject(Location);
+  private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
   private stream: MediaStream | null = null;
 
   fotoUrl: string | null = null;
   archivoFoto: Blob | null = null;
   camaraActiva = false;
+  guardado = false;
+  guardando = false;
   error = '';
+  mensaje = '';
 
   onArchivoSeleccionado(event: Event): void {
     const archivo = (event.target as HTMLInputElement).files?.[0];
@@ -57,20 +68,38 @@ export class EditarFoto implements OnDestroy {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    if (!this.archivoFoto) return;
+    if (!this.archivoFoto || this.guardando) return;
 
-    const datos = new FormData();
-    datos.append('foto', this.archivoFoto, 'perfil.jpg');
-    // TODO: enviar `datos` a tu servicio HTTP (POST/PUT de la foto de perfil).
-    console.log('Foto lista para enviar:', datos.get('foto'));
+    this.guardando = true;
+    this.guardado = false;
+    this.error = '';
+
+    const lector = new FileReader();
+    lector.onload = () => {
+      this.auth
+        .subirFoto(lector.result as string)
+        .pipe(finalize(() => (this.guardando = false)))
+        .subscribe({
+          next: (respuesta) => {
+            this.guardado = true;
+            this.mensaje = respuesta.mensaje;
+          },
+          error: (error: unknown) => (this.error = this.api.mensaje(error)),
+        });
+    };
+    lector.onerror = () => {
+      this.guardando = false;
+      this.error = 'No se pudo leer la imagen seleccionada.';
+    };
+    lector.readAsDataURL(this.archivoFoto);
   }
 
   regresar(): void {
-    // TODO: navegar a Mi Perfil (Router o Location.back()).
+    this.location.back();
   }
 
   cerrarSesion(): void {
-    // TODO: llamar al servicio de autenticación y redirigir al login.
+    this.auth.logout();
   }
 
   ngOnDestroy(): void {
@@ -82,7 +111,9 @@ export class EditarFoto implements OnDestroy {
     if (this.fotoUrl) URL.revokeObjectURL(this.fotoUrl);
     this.archivoFoto = foto;
     this.fotoUrl = URL.createObjectURL(foto);
+    this.guardado = false;
     this.error = '';
+    this.mensaje = '';
   }
 
   private detenerCamara(): void {
