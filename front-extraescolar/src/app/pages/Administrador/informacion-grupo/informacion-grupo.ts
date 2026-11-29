@@ -9,8 +9,8 @@ import { DatosService } from '../../../core/datos.service';
 import { CarreraApi, InscripcionApi, UsuarioApi } from '../../../core/models';
 
 type Campo = 'todos' | 'nombre' | 'numeroControl' | 'carrera';
-type ModalActivo = 'inscribir' | 'encargado' | null;
-type ModoTabla = 'quitar' | 'inscribir' | 'asignar';
+type ModalActivo = 'encargado' | null;
+type ModoTabla = 'quitar' | 'asignar';
 
 interface Persona {
   id: number;
@@ -22,7 +22,7 @@ interface Persona {
 }
 
 interface Confirmacion {
-  tipo: 'alumno' | 'encargado';
+  tipo: 'encargado';
   persona: Persona;
 }
 
@@ -125,24 +125,18 @@ export class InformacionGrupo implements OnInit {
   readonly actividadId = this.route.snapshot.paramMap.get('actividadId') ?? '';
   readonly grupoId = this.route.snapshot.paramMap.get('grupoId') ?? '';
 
-  grupo = signal({ clave: '', actividad: '' });
+  grupo = signal({ clave: '', periodo: '', actividad: '' });
   estudiantes = signal<Persona[]>([]);
   encargado = signal<Persona | null>(null);
 
-  private readonly catalogoAlumnos = signal<Persona[]>([]);
   private readonly catalogoEncargados = signal<Persona[]>([]);
 
-  alumnosDisponibles = computed(() => {
-    const inscritos = new Set(this.estudiantes().map((e) => e.id));
-    return this.catalogoAlumnos().filter((a) => !inscritos.has(a.id));
-  });
   encargadosDisponibles = computed(() => {
     const actual = this.encargado()?.id;
     return this.catalogoEncargados().filter((e) => e.id !== actual);
   });
 
   listaEstudiantes = new ListaPaginada(() => this.estudiantes());
-  listaInscribir = new ListaPaginada(() => this.alumnosDisponibles());
   listaEncargados = new ListaPaginada(() => this.encargadosDisponibles());
 
   modalActivo = signal<ModalActivo>(null);
@@ -159,9 +153,10 @@ export class InformacionGrupo implements OnInit {
       this.datos.grupos(),
       this.datos.listarInscripciones(),
       this.datos.listarUsuarios(),
+      this.datos.listarEncargados(),
       this.datos.listarCarreras(),
     ]).subscribe({
-      next: ([grupos, inscripciones, usuarios, carreras]) => {
+      next: ([grupos, inscripciones, usuarios, encargados, carreras]) => {
         const idGrupo = Number(this.grupoId);
         const grupo = grupos.find((item) => item.id === idGrupo);
         if (!grupo) {
@@ -170,21 +165,16 @@ export class InformacionGrupo implements OnInit {
           return;
         }
 
-        this.grupo.set({ clave: grupo.clave, actividad: grupo.actividad });
+        this.grupo.set({ clave: grupo.clave, periodo: grupo.periodo, actividad: grupo.actividad });
         this.inscripciones = inscripciones.filter((inscripcion) => inscripcion.idGrupo === idGrupo);
         const idsInscritos = new Set(this.inscripciones.map((inscripcion) => inscripcion.idUsuario));
         this.estudiantes.set(
           usuarios.filter((usuario) => idsInscritos.has(usuario.idUsuario)).map((usuario) => this.mapearPersona(usuario, carreras)),
         );
 
-        const encargado = usuarios.find((usuario) => usuario.idUsuario === grupo.idUsuario);
+        const encargado = encargados.find((usuario) => usuario.idUsuario === grupo.idUsuario);
         this.encargado.set(encargado ? this.mapearPersona(encargado, carreras) : null);
-        this.catalogoAlumnos.set(
-          usuarios.filter((usuario) => usuario.idRol === 1).map((usuario) => this.mapearPersona(usuario, carreras)),
-        );
-        this.catalogoEncargados.set(
-          usuarios.filter((usuario) => usuario.idRol === 2).map((usuario) => this.mapearPersona(usuario, carreras)),
-        );
+        this.catalogoEncargados.set(encargados.map((usuario) => this.mapearPersona(usuario, carreras)));
       },
       error: (error) => {
         this.mensajeExito.set(this.api.mensaje(error));
@@ -217,8 +207,7 @@ export class InformacionGrupo implements OnInit {
   }
 
   abrirModal(modal: Exclude<ModalActivo, null>): void {
-    if (modal === 'inscribir') this.listaInscribir.reiniciar();
-    else this.listaEncargados.reiniciar();
+    this.listaEncargados.reiniciar();
     this.modalActivo.set(modal);
   }
 
@@ -234,17 +223,7 @@ export class InformacionGrupo implements OnInit {
   }
 
   accionFila(modo: ModoTabla, persona: Persona): void {
-    switch (modo) {
-      case 'quitar':
-        this.confirmacion.set({ tipo: 'alumno', persona });
-        break;
-      case 'inscribir':
-        this.inscribirAlumno(persona);
-        break;
-      case 'asignar':
-        this.asignarEncargado(persona);
-        break;
-    }
+    if (modo === 'asignar') this.asignarEncargado(persona);
   }
 
   quitarEncargado(): void {
@@ -252,29 +231,11 @@ export class InformacionGrupo implements OnInit {
     if (actual) this.confirmacion.set({ tipo: 'encargado', persona: actual });
   }
 
-  inscribirAlumno(alumno: Persona): void {
-    const payload = {
-      periodo: '2026-2',
-      estatus: 'Inscrito',
-      idUsuario: alumno.id,
-      idGrupo: Number(this.grupoId),
-    };
-    this.api.post('inscripciones', payload).subscribe({
-      next: () => {
-        this.modalActivo.set(null);
-        this.notificarExito('El alumno fue inscrito correctamente.');
-        this.cargarGrupo();
-      },
-      error: (error) => {
-        this.modalActivo.set(null);
-        this.mensajeExito.set(this.api.mensaje(error));
-        this.mostrarExito.set(true);
-      },
-    });
-  }
-
   asignarEncargado(encargado: Persona): void {
-    this.api.patch(`grupos/${this.grupoId}`, { idUsuario: encargado.id }).subscribe({
+    this.api.patch(`grupos/${this.grupoId}`, {
+      periodo: this.grupo().periodo,
+      idUsuario: encargado.id,
+    }).subscribe({
       next: () => {
         this.modalActivo.set(null);
         this.notificarExito('El encargado fue asignado correctamente.');
@@ -292,22 +253,13 @@ export class InformacionGrupo implements OnInit {
     const c = this.confirmacion();
     if (!c) return;
 
-    const idInscripcion = this.inscripciones.find((inscripcion) => inscripcion.idUsuario === c.persona.id)?.idInscripcion;
-    if (c.tipo === 'alumno' && idInscripcion === undefined) {
-      this.confirmacion.set(null);
-      this.mensajeExito.set('No se encontró la inscripción del alumno.');
-      this.mostrarExito.set(true);
-      return;
-    }
-
-    const peticion = c.tipo === 'alumno'
-      ? this.datos.eliminarInscripcion(idInscripcion as number)
-      : this.api.patch(`grupos/${this.grupoId}`, { idUsuario: null });
-
-    peticion.subscribe({
+    this.api.patch(`grupos/${this.grupoId}`, {
+      periodo: this.grupo().periodo,
+      idUsuario: null,
+    }).subscribe({
       next: () => {
         this.confirmacion.set(null);
-        this.notificarExito(c.tipo === 'alumno' ? 'El alumno fue retirado del grupo.' : 'El encargado fue retirado del grupo.');
+        this.notificarExito('El encargado fue retirado del grupo.');
         this.cargarGrupo();
       },
       error: (error) => {

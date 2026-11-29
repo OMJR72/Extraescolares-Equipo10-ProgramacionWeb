@@ -11,6 +11,7 @@ package com.my.json.modelos;
 public class Grupo {
     private Integer idGrupo;
     private String clave;
+    private String periodo;
     private Integer cupoMaximo;
     private Integer cupoMinimo;
     private String genero;
@@ -23,6 +24,8 @@ public class Grupo {
     public void setIdGrupo(Integer idGrupo) { this.idGrupo = idGrupo; }
     public String getClave() { return clave; }
     public void setClave(String clave) { this.clave = clave; }
+    public String getPeriodo() { return periodo; }
+    public void setPeriodo(String periodo) { this.periodo = periodo; }
     public Integer getCupoMaximo() { return cupoMaximo; }
     public void setCupoMaximo(Integer cupoMaximo) { this.cupoMaximo = cupoMaximo; }
     public Integer getCupoMinimo() { return cupoMinimo; }

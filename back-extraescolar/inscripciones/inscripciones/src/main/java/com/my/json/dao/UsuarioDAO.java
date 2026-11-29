@@ -60,6 +60,20 @@ public class UsuarioDAO {
         return lista;
     }
 
+    public List<Usuario> listarPorRol(String nombreRol) throws SQLException {
+        String sql = "SELECT u.* FROM usuarios u JOIN roles r ON u.id_rol = r.id_rol "
+                + "WHERE r.nombre = ? ORDER BY u.id_usuario";
+        List<Usuario> lista = new ArrayList<>();
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, nombreRol);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
     public Usuario buscarPorId(int id) throws SQLException {
         try (Connection con = ConexionDB.getConexion();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM usuarios WHERE id_usuario = ?")) {

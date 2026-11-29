@@ -1,7 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, map, Observable, of, tap } from 'rxjs';
+import { forkJoin, map, Observable, of, tap, throwError } from 'rxjs';
 import { ApiService } from './api.service';
+import { ROL_FRONT_POR_NOMBRE } from './constantes';
 import { MensajeApi, RolFront, UsuarioApi } from './models';
 
 const CLAVE_SESION = 'extraescolares-usuario';
@@ -20,16 +21,20 @@ export class AuthService {
   }
 
   logout(redirigir = true): void {
+    this.api.post<MensajeApi>('auth/logout', {}).subscribe({ error: () => undefined });
     sessionStorage.removeItem(CLAVE_SESION);
     this.usuario.set(null);
     if (redirigir) void this.router.navigate(['/login']);
   }
 
   rol(): RolFront | null {
-    const id = this.usuario()?.idRol;
-    if (id === 1) return 'alumno';
-    if (id === 2) return 'encargado';
-    if (id === 3) return 'administrador';
+    const usuario = this.usuario();
+    if (!usuario) return null;
+    const porNombre = ROL_FRONT_POR_NOMBRE[usuario.rol ?? ''];
+    if (porNombre) return porNombre;
+    if (usuario.idRol === 1) return 'alumno';
+    if (usuario.idRol === 2) return 'encargado';
+    if (usuario.idRol === 3) return 'administrador';
     return null;
   }
 
@@ -39,18 +44,15 @@ export class AuthService {
 
   perfil(rol: RolFront): Observable<UsuarioApi> {
     const actual = this.usuario();
-    if (actual && this.idRol(rol) === actual.idRol) {
-      return this.api.get<UsuarioApi>(`usuarios/${actual.idUsuario}`).pipe(
-        map((usuario) => ({ ...usuario, foto: actual.foto ?? usuario.foto ?? null })),
-        tap((usuario) => this.guardar(usuario))
-      );
+    if (!actual || this.rol() !== rol) {
+      return throwError(() => new Error('Tu sesión no corresponde al perfil solicitado.'));
     }
-    return this.api.get<UsuarioApi[]>('usuarios').pipe(
-      map((usuarios) => usuarios.find((usuario) => usuario.idRol === this.idRol(rol))),
-      map((usuario) => {
-        if (!usuario) throw new Error(`No hay usuarios con el rol ${rol}`);
-        return usuario;
-      }),
+    return this.api.get<UsuarioApi>(`usuarios/${actual.idUsuario}`).pipe(
+      map((usuario) => ({
+        ...usuario,
+        rol: actual.rol ?? usuario.rol,
+        foto: actual.foto ?? usuario.foto ?? null,
+      })),
       tap((usuario) => this.guardar(usuario))
     );
   }
@@ -95,15 +97,13 @@ export class AuthService {
     );
   }
 
-  private idRol(rol: RolFront): number {
-    if (rol === 'alumno') return 1;
-    if (rol === 'encargado') return 2;
-    return 3;
-  }
-
   private guardar(usuario: UsuarioApi): void {
     const anterior = this.usuario();
-    const completo = { ...usuario, foto: usuario.foto ?? anterior?.foto ?? null };
+    const completo = {
+      ...usuario,
+      rol: usuario.rol ?? anterior?.rol,
+      foto: usuario.foto ?? anterior?.foto ?? null,
+    };
     this.usuario.set(completo);
     try {
       sessionStorage.setItem(CLAVE_SESION, JSON.stringify(completo));

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { ApiService } from './api.service';
+import { esInscripcionVigente } from './constantes';
 import {
   ActividadApi,
   ActividadRequisitoApi,
@@ -31,6 +32,10 @@ export class DatosService {
     return this.api.get<UsuarioApi[]>('usuarios');
   }
 
+  listarEncargados(): Observable<UsuarioApi[]> {
+    return this.api.get<UsuarioApi[]>('usuarios/encargados');
+  }
+
   listarRoles(): Observable<RolApi[]> {
     return this.api.get<RolApi[]>('roles');
   }
@@ -47,8 +52,8 @@ export class DatosService {
     return this.api.get<ActividadApi[]>('actividades');
   }
 
-  listarGrupos(): Observable<GrupoApi[]> {
-    return this.api.get<GrupoApi[]>('grupos');
+  listarGrupos(periodo?: string): Observable<GrupoApi[]> {
+    return this.api.get<GrupoApi[]>('grupos', periodo ? { periodo } : undefined);
   }
 
   listarInscripciones(): Observable<InscripcionApi[]> {
@@ -150,7 +155,7 @@ export class DatosService {
     return this.api.post<InscripcionApi>('inscripciones', inscripcion);
   }
 
-  eliminarInscripcion(id: number): Observable<unknown> {
+  darDeBajaInscripcion(id: number): Observable<unknown> {
     return this.api.delete(`inscripciones/${id}`);
   }
 
@@ -182,12 +187,15 @@ export class DatosService {
     return {
       id: grupo.idGrupo,
       clave: grupo.clave,
+      periodo: grupo.periodo,
       nivel: 'Estándar',
       dias: [...new Set(horariosGrupo.map((horario) => horario.dia))],
       horaInicio: horas[0] ?? '',
       horaFin: horariosGrupo.find((horario) => horario.horaInicio === horas[0])?.horaFin ?? '',
       encargado: encargado ? `${encargado.nombre} ${encargado.apellidoP ?? ''}`.trim() : 'Sin asignar',
-      cupoActual: inscripciones.filter((inscripcion) => inscripcion.idGrupo === grupo.idGrupo).length,
+      cupoActual: inscripciones.filter(
+        (inscripcion) => inscripcion.idGrupo === grupo.idGrupo && esInscripcionVigente(inscripcion.estatus)
+      ).length,
       cupoMinimo: grupo.cupoMinimo,
       cupoMaximo: grupo.cupoMaximo,
       genero: grupo.genero,

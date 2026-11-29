@@ -1,14 +1,18 @@
 package com.my.json.servlets;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.my.json.constantes.Constantes;
 import com.my.json.dao.AuthDAO;
+import com.my.json.dao.RolDAO;
 import com.my.json.dao.UsuarioDAO;
+import com.my.json.modelos.Rol;
 import com.my.json.modelos.Usuario;
 import com.my.json.util.Http;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
@@ -18,6 +22,7 @@ import java.util.Map;
 public class AuthServlet extends HttpServlet {
 
     private final UsuarioDAO usuarios = new UsuarioDAO();
+    private final RolDAO roles = new RolDAO();
     private final AuthDAO auth = new AuthDAO();
 
     @Override
@@ -44,7 +49,8 @@ public class AuthServlet extends HttpServlet {
         }
         try {
             switch (segmentos[0]) {
-                case "login" -> login(body, resp);
+                case "login" -> login(body, req, resp);
+                case "logout" -> logout(req, resp);
                 case "cambiar-contrasena" -> cambiarContrasena(body, resp);
                 case "recuperar-clave" -> recuperarClave(body, resp);
                 case "validar-clave" -> validarClave(body, resp);
@@ -57,7 +63,8 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
-    private void login(Map<String, Object> body, HttpServletResponse resp) throws IOException, SQLException {
+    private void login(Map<String, Object> body, HttpServletRequest req, HttpServletResponse resp)
+            throws IOException, SQLException {
         String email = texto(body, "email");
         String password = texto(body, "password");
         if (email.isEmpty() || password.isEmpty()) {
@@ -69,7 +76,26 @@ public class AuthServlet extends HttpServlet {
             Http.error(resp, 401, "Credenciales inválidas");
             return;
         }
-        Http.enviar(resp, 200, publico(usuario));
+        Rol rol = usuario.getIdRol() == null ? null : roles.buscarPorId(usuario.getIdRol());
+        String nombreRol = rol == null ? "" : rol.getNombre();
+        if (!Constantes.ROL_ESTUDIANTE.equals(nombreRol)
+                && !Constantes.ROL_ENCARGADO.equals(nombreRol)
+                && !Constantes.ROL_ADMINISTRADOR.equals(nombreRol)) {
+            Http.error(resp, 403, "Rol no válido");
+            return;
+        }
+        HttpSession sesionAnterior = req.getSession(false);
+        if (sesionAnterior != null) sesionAnterior.invalidate();
+        HttpSession sesion = req.getSession(true);
+        sesion.setAttribute(Constantes.ATRIBUTO_ID_USUARIO, usuario.getIdUsuario());
+        sesion.setAttribute(Constantes.ATRIBUTO_ROL, nombreRol);
+        Http.enviar(resp, 200, publico(usuario, nombreRol));
+    }
+
+    private void logout(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession sesion = req.getSession(false);
+        if (sesion != null) sesion.invalidate();
+        Http.mensaje(resp, "Sesión cerrada");
     }
 
     private void cambiarContrasena(Map<String, Object> body, HttpServletResponse resp)
@@ -153,9 +179,10 @@ public class AuthServlet extends HttpServlet {
         Http.mensaje(resp, "Foto actualizada");
     }
 
-    private Map<String, Object> publico(Usuario u) throws SQLException {
+    private Map<String, Object> publico(Usuario u, String nombreRol) throws SQLException {
         Map<String, Object> salida = new LinkedHashMap<>();
         salida.put("idUsuario", u.getIdUsuario());
+        salida.put("rol", nombreRol);
         salida.put("nombre", u.getNombre());
         salida.put("apellidoP", u.getApellidoP());
         salida.put("apellidoM", u.getApellidoM());

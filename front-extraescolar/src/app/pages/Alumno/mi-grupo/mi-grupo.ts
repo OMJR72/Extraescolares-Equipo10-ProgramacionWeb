@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
+import { esInscrito, esInscripcionVigente } from '../../../core/constantes';
 import { DatosService } from '../../../core/datos.service';
 import { HorarioApi, UsuarioApi } from '../../../core/models';
 
@@ -94,7 +95,7 @@ export class MiGrupo {
       .subscribe({
         next: ([usuario, inscripciones, grupos, actividades, horarios, usuarios]) => {
           const inscripcion = inscripciones.find(
-            (item) => item.idUsuario === usuario.idUsuario && item.estatus === 'Inscrito'
+            (item) => item.idUsuario === usuario.idUsuario && esInscrito(item.estatus)
           );
           const grupo = grupos.find((item) => item.idGrupo === inscripcion?.idGrupo);
 
@@ -106,7 +107,9 @@ export class MiGrupo {
           const actividad = actividades.find((item) => item.idActividad === grupo.idActividad);
           const encargado = usuarios.find((item) => item.idUsuario === grupo.idUsuario);
           const horariosGrupo = horarios.filter((item) => item.idGrupo === grupo.idGrupo);
-          const cupoActual = inscripciones.filter((item) => item.idGrupo === grupo.idGrupo).length;
+          const cupoActual = inscripciones.filter(
+            (item) => item.idGrupo === grupo.idGrupo && esInscripcionVigente(item.estatus)
+          ).length;
 
           this.inscrito = true;
           this.errorCarga = '';

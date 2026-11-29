@@ -17,7 +17,7 @@
           }
         </div>
       </div>
-      <span class="ui-badge ui-badge--info">Grupo {{ grupo.grupo }}</span>
+      <span class="ui-badge ui-badge--info">Grupo {{ grupo.grupo }} · {{ grupo.periodo }}</span>
     </header>
 
     <section class="info" aria-label="Datos del grupo">
@@ -30,6 +30,17 @@
         </span>
         <span class="dato-etiqueta">Grupo</span>
         <strong>{{ grupo.grupo }}</strong>
+      </article>
+      <article class="dato ui-card">
+        <span class="dato-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="dato-etiqueta">Periodo</span>
+        <strong>{{ grupo.periodo }}</strong>
       </article>
       <article class="dato ui-card">
         <span class="dato-icono" aria-hidden="true">

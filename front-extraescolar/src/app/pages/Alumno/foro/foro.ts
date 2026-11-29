@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
+import { esInscrito } from '../../../core/constantes';
 import { DatosService } from '../../../core/datos.service';
 import { UsuarioApi } from '../../../core/models';
 
@@ -101,7 +102,7 @@ export class Foro {
       .subscribe({
         next: ([usuario, inscripciones, mensajes, usuarios, grupos, actividades]) => {
           const inscripcion = inscripciones.find(
-            (item) => item.idUsuario === usuario.idUsuario && item.estatus === 'Inscrito'
+            (item) => item.idUsuario === usuario.idUsuario && esInscrito(item.estatus)
           );
           const grupo = grupos.find((item) => item.idGrupo === inscripcion?.idGrupo);
 

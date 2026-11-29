@@ -5,6 +5,7 @@
 package com.my.json.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.my.json.constantes.Constantes;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,8 +41,17 @@ public final class Http {
             throws IOException {
         servlet.log("Error SQL", e);
         String estado = e.getSQLState() == null ? "" : e.getSQLState();
-        if (estado.equals("23505")) error(resp, 409, "Registro duplicado");
-        else if (estado.equals("23503")) error(resp, 409, "Referencia inexistente o registro en uso");
+        String mensaje = e.getMessage();
+        if ("23505".equals(estado)) {
+            if (mensaje != null && mensaje.contains(Constantes.INDICE_UNICO_INSCRIPCION)) {
+                error(resp, 409, Constantes.MENSAJE_PERIODO_DUPLICADO);
+            } else {
+                error(resp, 409, "Registro duplicado");
+            }
+        } else if ("P0001".equals(estado)) {
+            error(resp, 400, mensaje == null || mensaje.isBlank()
+                    ? "La base de datos rechazó la operación" : mensaje);
+        } else if (estado.equals("23503")) error(resp, 409, "Referencia inexistente o registro en uso");
         else if (estado.equals("23502") || estado.startsWith("22")) error(resp, 400, "Datos inválidos o incompletos");
         else error(resp, 500, "Error en la base de datos");
     }

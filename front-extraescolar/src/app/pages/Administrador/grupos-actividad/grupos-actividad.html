@@ -104,6 +104,7 @@
             <tr>
               <th scope="col" class="col-check"><span class="ui-sr-only">Seleccionar</span></th>
               <th scope="col">Clave</th>
+              <th scope="col">Periodo</th>
               <th scope="col">Nivel</th>
               <th scope="col">Horario</th>
               <th scope="col">Encargado</th>
@@ -124,6 +125,7 @@
                   </label>
                 </td>
                 <td class="clave" data-label="Clave">{{ g.clave }}</td>
+                <td data-label="Periodo">{{ g.periodo }}</td>
                 <td data-label="Nivel">
                   @if (g.nivel) {
                     <span class="ui-badge ui-badge--info">{{ g.nivel }}</span>
@@ -145,7 +147,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="9">
+                <td colspan="10">
                   <div class="vacio">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
@@ -206,6 +208,15 @@
             <input id="clave" class="ui-input" type="text" formControlName="clave" maxlength="10" autocomplete="off" />
             @if (invalido('clave')) {
               <span class="error">La clave es obligatoria.</span>
+            }
+          </label>
+
+          <label class="campo" for="periodo">
+            <span>Periodo</span>
+            <input id="periodo" class="ui-input" type="text" formControlName="periodo" maxlength="30"
+              autocomplete="off" placeholder="Ej. 2026-2" />
+            @if (invalido('periodo')) {
+              <span class="error">El periodo es obligatorio.</span>
             }
           </label>
 

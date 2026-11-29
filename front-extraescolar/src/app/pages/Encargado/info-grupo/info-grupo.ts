@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
+import { esInscripcionVigente } from '../../../core/constantes';
 import { DatosService } from '../../../core/datos.service';
 import { CarreraApi, GrupoVista } from '../../../core/models';
 import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
@@ -18,6 +19,7 @@ const CARRERAS: Record<number, string> = {
 
 interface Grupo {
   nombre: string;
+  periodo: string;
   grupo: string;
   aula: string;
   horario: string;
@@ -47,6 +49,7 @@ export class InfoGrupo {
 
   grupo: Grupo = {
     nombre: '',
+    periodo: '',
     grupo: '',
     aula: '',
     horario: '',
@@ -82,6 +85,7 @@ export class InfoGrupo {
   descargarPdf(): void {
     const lineas = [
       `${this.grupo.nombre} - Grupo ${this.grupo.grupo}`,
+      `Periodo: ${this.grupo.periodo}`,
       `Horario: ${this.grupo.horario} | Aula: ${this.grupo.aula} | Cupo: ${this.grupo.cupo}`,
       '',
       'No.  Nombre  Numero de control  Carrera',
@@ -148,9 +152,12 @@ export class InfoGrupo {
           const vista = grupos.find((grupo) => grupo.id === id);
           if (vista) {
             this.grupo = this.mapearGrupo(vista);
+          } else {
+            this.error = 'No tienes acceso a este grupo.';
+            return;
           }
           this.estudiantes = inscripciones
-            .filter((inscripcion) => inscripcion.idGrupo === id)
+            .filter((inscripcion) => inscripcion.idGrupo === id && esInscripcionVigente(inscripcion.estatus))
             .flatMap((inscripcion) => {
               const usuario = usuarios.find((item) => item.idUsuario === inscripcion.idUsuario);
               if (!usuario) {
@@ -182,6 +189,7 @@ export class InfoGrupo {
         : vista.horaInicio || vista.horaFin || '';
     return {
       nombre: vista.actividad,
+      periodo: vista.periodo,
       grupo: vista.clave,
       aula: vista.lugar || 'Por asignar',
       horario: [dias, horas].filter(Boolean).join(' '),

@@ -11,24 +11,32 @@ export class ApiService {
 
   get<T>(recurso: string, params?: Record<string, string | number>): Observable<T> {
     return this.http
-      .get<T>(this.url(recurso), { params: this.params(params) })
+      .get<T>(this.url(recurso), { params: this.params(params), withCredentials: true })
       .pipe(catchError((error) => this.error(error)));
   }
 
   post<T>(recurso: string, cuerpo: unknown): Observable<T> {
-    return this.http.post<T>(this.url(recurso), cuerpo).pipe(catchError((error) => this.error(error)));
+    return this.http
+      .post<T>(this.url(recurso), cuerpo, { withCredentials: true })
+      .pipe(catchError((error) => this.error(error)));
   }
 
   put<T>(recurso: string, cuerpo: unknown): Observable<T> {
-    return this.http.put<T>(this.url(recurso), cuerpo).pipe(catchError((error) => this.error(error)));
+    return this.http
+      .put<T>(this.url(recurso), cuerpo, { withCredentials: true })
+      .pipe(catchError((error) => this.error(error)));
   }
 
   patch<T>(recurso: string, cuerpo: unknown): Observable<T> {
-    return this.http.patch<T>(this.url(recurso), cuerpo).pipe(catchError((error) => this.error(error)));
+    return this.http
+      .patch<T>(this.url(recurso), cuerpo, { withCredentials: true })
+      .pipe(catchError((error) => this.error(error)));
   }
 
   delete<T>(recurso: string): Observable<T> {
-    return this.http.delete<T>(this.url(recurso)).pipe(catchError((error) => this.error(error)));
+    return this.http
+      .delete<T>(this.url(recurso), { withCredentials: true })
+      .pipe(catchError((error) => this.error(error)));
   }
 
   mensaje(error: unknown): string {

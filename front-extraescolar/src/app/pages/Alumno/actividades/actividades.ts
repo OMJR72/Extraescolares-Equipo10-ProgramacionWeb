@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin, Observable, switchMap } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
+import { ESTATUS, esInscrito, esInscripcionVigente } from '../../../core/constantes';
 import { DatosService } from '../../../core/datos.service';
 import { HorarioApi, InscripcionApi, UsuarioApi } from '../../../core/models';
 
@@ -286,7 +287,7 @@ export class Actividades implements OnDestroy {
 
     if (inscrita?.idInscripcion != null) {
       this.ejecutar(
-        this.datos.eliminarInscripcion(inscrita.idInscripcion).pipe(switchMap(() => this.nuevaInscripcion(pendiente))),
+        this.datos.darDeBajaInscripcion(inscrita.idInscripcion).pipe(switchMap(() => this.nuevaInscripcion(pendiente))),
         mensaje
       );
       return;
@@ -320,7 +321,7 @@ export class Actividades implements OnDestroy {
     }
 
     this.ejecutar(
-      this.datos.eliminarInscripcion(cancelada.idInscripcion),
+      this.datos.darDeBajaInscripcion(cancelada.idInscripcion),
       `Cancelaste tu inscripción en ${cancelada.actividad}.`,
       'info'
     );
@@ -413,9 +414,11 @@ export class Actividades implements OnDestroy {
           this.idUsuario = usuario.idUsuario;
           this.actividades = grupos.map((grupo) => {
             const actividad = actividades.find((item) => item.id === grupo.idActividad);
-            const inscripcionesGrupo = inscripciones.filter((item) => item.idGrupo === grupo.id);
+            const inscripcionesGrupo = inscripciones.filter(
+              (item) => item.idGrupo === grupo.id && esInscripcionVigente(item.estatus)
+            );
             const inscripcionUsuario = inscripcionesGrupo.find(
-              (item) => item.idUsuario === usuario.idUsuario && item.estatus === 'Inscrito'
+              (item) => item.idUsuario === usuario.idUsuario && esInscrito(item.estatus)
             );
             const encargado = usuarios.find((item) => item.idUsuario === grupo.idUsuario);
             const cupoActual = inscripcionesGrupo.length;
@@ -458,9 +461,7 @@ export class Actividades implements OnDestroy {
     }
 
     return this.datos.crearInscripcion({
-      periodo: '2026-2',
-      estatus: 'Inscrito',
-      idUsuario,
+      estatus: ESTATUS.INSCRITO,
       idGrupo: actividad.idGrupo,
     });
   }

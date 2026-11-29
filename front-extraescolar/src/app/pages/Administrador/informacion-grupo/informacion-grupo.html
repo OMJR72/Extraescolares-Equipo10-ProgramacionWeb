@@ -50,7 +50,7 @@
         <div>
           <p class="eyebrow">Grupo de {{ grupo().actividad }}</p>
           <h1>Grupo {{ grupo().clave }}</h1>
-          <p class="subtitulo">Consulta al encargado y gestiona la lista de estudiantes del grupo.</p>
+          <p class="subtitulo">Periodo {{ grupo().periodo }} · Consulta al encargado y la lista de estudiantes del grupo.</p>
         </div>
       </div>
       <span class="ui-badge ui-badge--info">{{ estudiantes().length }} estudiantes</span>
@@ -107,7 +107,7 @@
       </div>
     </section>
 
-    <ng-container *ngTemplateOutlet="barraBusqueda; context: { $implicit: listaEstudiantes, conAgregar: true }" />
+    <ng-container *ngTemplateOutlet="barraBusqueda; context: { $implicit: listaEstudiantes, conAgregar: false }" />
 
     <section class="panel ui-card" aria-labelledby="titulo-estudiantes">
       <div class="panel-cabeza">
@@ -195,15 +195,9 @@
                 </td>
               }
               <td class="col-accion" data-label="Acción">
-                @if (modo === 'quitar') {
-                  <button class="icono-accion icono-accion--eliminar" type="button" (click)="accionFila(modo, p)"
-                    [attr.aria-label]="'Quitar a ' + p.nombre" title="Quitar del grupo">
-                    <svg aria-hidden="true"><use href="#i-x" /></svg>
-                  </button>
-                } @else {
+                @if (modo === 'asignar') {
                   <button class="icono-accion icono-accion--verde" type="button" (click)="accionFila(modo, p)"
-                    [attr.aria-label]="(modo === 'inscribir' ? 'Inscribir a ' : 'Asignar a ') + p.nombre"
-                    [attr.title]="modo === 'inscribir' ? 'Inscribir' : 'Asignar'">
+                    [attr.aria-label]="'Asignar a ' + p.nombre" title="Asignar">
                     <svg aria-hidden="true"><use href="#i-plus" /></svg>
                   </button>
                 }
@@ -233,28 +227,6 @@
       }
     </nav>
   </ng-template>
-
-  @if (modalActivo() === 'inscribir') {
-    <div class="overlay" (click)="cerrarModal()">
-      <div class="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-inscribir" (click)="$event.stopPropagation()">
-        <header class="ventana-header">
-          <button class="btn-volver btn-volver-claro" type="button" (click)="cerrarModal()" aria-label="Cerrar y volver"
-            title="Cerrar y volver">
-            <svg aria-hidden="true"><use href="#i-back" /></svg>
-          </button>
-          <h2 id="titulo-inscribir">Inscribir alumnos</h2>
-        </header>
-        <div class="ventana-cuerpo">
-          <ng-container *ngTemplateOutlet="barraBusqueda; context: { $implicit: listaInscribir, conAgregar: false }" />
-          <section class="panel ui-card" aria-label="Estudiantes disponibles">
-            <div class="panel-cabeza"><h3>Estudiantes disponibles</h3></div>
-            <ng-container *ngTemplateOutlet="tablaPersonas; context: { $implicit: listaInscribir, modo: 'inscribir' }" />
-            <ng-container *ngTemplateOutlet="paginacion; context: { $implicit: listaInscribir }" />
-          </section>
-        </div>
-      </div>
-    </div>
-  }
 
   @if (modalActivo() === 'encargado') {
     <div class="overlay" (click)="cerrarModal()">
@@ -286,9 +258,7 @@
           <svg aria-hidden="true"><use href="#i-x" /></svg>
         </button>
         <div class="check check--peligro" aria-hidden="true"><svg><use href="#i-alerta" /></svg></div>
-        <h2 id="titulo-confirmar" class="titulo-chico">
-          {{ c.tipo === 'alumno' ? 'Quitar alumno' : 'Quitar encargado' }}
-        </h2>
+        <h2 id="titulo-confirmar" class="titulo-chico">Quitar encargado</h2>
         <p class="texto-modal">
           ¿Seguro que deseas quitar a <strong>{{ c.persona.nombre }}</strong> del grupo {{ grupo().clave }}?
         </p>

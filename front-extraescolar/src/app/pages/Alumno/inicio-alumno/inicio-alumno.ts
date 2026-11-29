@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
+import { esInscrito } from '../../../core/constantes';
 import { DatosService } from '../../../core/datos.service';
 import { HorarioApi } from '../../../core/models';
 
@@ -79,7 +80,7 @@ export class InicioAlumnoComponent {
       .subscribe({
         next: ([usuario, actividades, grupos, inscripciones, horarios]) => {
           const inscripcion = inscripciones.find(
-            (item) => item.idUsuario === usuario.idUsuario && item.estatus === 'Inscrito'
+            (item) => item.idUsuario === usuario.idUsuario && esInscrito(item.estatus)
           );
 
           if (!inscripcion) {

@@ -5,6 +5,7 @@
 package com.my.json.servlets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.my.json.constantes.Constantes;
 import com.my.json.dao.UsuarioDAO;
 import com.my.json.modelos.Usuario;
 import com.my.json.util.Http;
@@ -38,6 +39,10 @@ public class UsuarioServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
             String[] ids = Http.ids(req);
+            if (ids.length == 1 && "encargados".equalsIgnoreCase(ids[0])) {
+                Http.enviar(resp, 200, dao.listarPorRol(Constantes.ROL_ENCARGADO));
+                return;
+            }
             if (ids.length == 0) { Http.enviar(resp, 200, dao.listar()); return; }
             if (ids.length != 1) { Http.error(resp, 400, "Id inválido"); return; }
             Usuario obj = dao.buscarPorId(Integer.parseInt(ids[0]));

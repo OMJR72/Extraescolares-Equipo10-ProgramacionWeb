@@ -16,12 +16,9 @@ public final class ConexionDB {
         HikariConfig config = new HikariConfig();
         config.setPoolName("inscripciones-pool");
         config.setDriverClassName("org.postgresql.Driver");
-        config.setJdbcUrl(obtener(
-                "DB_URL",
-                "jdbc:postgresql://dpg-dc35ne8m7kps73d8sn8g-a.virginia-postgres.render.com:5432/actividades_complementarias_bd?sslmode=require&stringtype=unspecified"
-        ));
-        config.setUsername(obtener("DB_USER", "palito"));
-        config.setPassword(obtener("DB_PASSWORD", "nff35zUR6vloL5oElDPHwQjxoV63Jex9"));
+        config.setJdbcUrl(url(obtener("DB_URL")));
+        config.setUsername(obtener("DB_USER"));
+        config.setPassword(obtener("DB_PASSWORD"));
         config.setMaximumPoolSize(entero("DB_MAX_POOL_SIZE", 10));
         config.setMinimumIdle(entero("DB_MIN_IDLE", 2));
         config.setConnectionTimeout(30000);
@@ -31,14 +28,21 @@ public final class ConexionDB {
         return new HikariDataSource(config);
     }
 
-    private static String obtener(String nombre, String valorPorDefecto) {
-        String valor = System.getProperty(nombre, System.getenv(nombre));
-        return valor == null || valor.isBlank() ? valorPorDefecto : valor;
+    private static String obtener(String nombre) {
+        String valor = System.getenv(nombre);
+        return valor == null ? "" : valor;
+    }
+
+    private static String url(String valor) {
+        if (valor.isBlank() || valor.contains("sslmode=")) return valor;
+        return valor + (valor.contains("?") ? "&" : "?") + "sslmode=require";
     }
 
     private static int entero(String nombre, int valorPorDefecto) {
+        String valor = obtener(nombre);
+        if (valor.isBlank()) return valorPorDefecto;
         try {
-            return Integer.parseInt(obtener(nombre, String.valueOf(valorPorDefecto)));
+            return Integer.parseInt(valor);
         } catch (NumberFormatException e) {
             return valorPorDefecto;
         }

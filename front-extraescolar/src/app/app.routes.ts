@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { soloRol } from './core/rol.guard';
 
 export const routes: Routes = [
   {
@@ -10,6 +11,7 @@ export const routes: Routes = [
 
   {
     path: 'alumno',
+    canActivate: [soloRol('alumno')],
     loadComponent: () =>
       import('./components/Alumno/alumno-layout/alumno-layout')
         .then(m => m.AlumnoLayoutComponent),
@@ -81,6 +83,7 @@ export const routes: Routes = [
 
   {
     path: 'administrador',
+    canActivate: [soloRol('administrador')],
     children: [
       {
         path: '',
@@ -164,6 +167,7 @@ export const routes: Routes = [
 
   {
     path: 'encargado',
+    canActivate: [soloRol('encargado')],
     children: [
       {
         path: '',

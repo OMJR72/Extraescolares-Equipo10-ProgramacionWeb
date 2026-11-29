@@ -1,5 +1,6 @@
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\inscripciones\JakartaRestConfiguration.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\inscripciones\resources\JakartaEE11Resource.java
+C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\constantes\Constantes.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\dao\ActividadDAO.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\dao\ActividadRequisitoDAO.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\dao\AuthDAO.java
@@ -16,6 +17,7 @@ C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equip
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\db\ConexionDB.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\db\ConexionDBListener.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\filters\CorsFilter.java
+C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\filters\RolFilter.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\modelos\Actividad.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\modelos\ActividadRequisito.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\modelos\Carrera.java
@@ -43,4 +45,6 @@ C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equip
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\servlets\UsuarioServlet.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\util\Http.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\util\PasswordHasher.java
+C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\util\Sesion.java
 C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\util\Sql.java
+C:\Users\jarqu\Desktop\Trabajos\ProgramacionWeb\proyecto_v2\Extraescolares-Equipo10-ProgramacionWeb\back-extraescolar\inscripciones\inscripciones\src\main\java\com\my\json\util\ValidacionException.java

@@ -11,6 +11,7 @@ import { EncargadoLayoutComponent } from '../../../components/Encargado/encargad
 interface Grupo {
   id: number;
   actividad: string;
+  periodo: string;
   grupo: string;
   horario: string;
   aula: string;
@@ -47,7 +48,7 @@ export class MisGrupos {
       return this.grupos;
     }
     return this.grupos.filter((grupo) =>
-      [grupo.actividad, grupo.grupo, grupo.horario, grupo.aula].some((valor) =>
+      [grupo.actividad, grupo.periodo, grupo.grupo, grupo.horario, grupo.aula].some((valor) =>
         valor.toLowerCase().includes(termino)
       )
     );
@@ -93,6 +94,7 @@ export class MisGrupos {
           this.grupos = this.gruposDelEncargado(usuario, grupos).map((vista) => ({
             id: vista.id,
             actividad: vista.actividad,
+            periodo: vista.periodo,
             grupo: vista.clave,
             horario: this.formatearHorario(vista),
             aula: 'Por asignar',

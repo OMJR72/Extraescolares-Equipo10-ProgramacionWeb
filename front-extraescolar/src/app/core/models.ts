@@ -10,6 +10,7 @@ export interface UsuarioApi {
   noDeControl?: string | null;
   genero?: string | null;
   idRol: number;
+  rol?: string;
   idCarrera?: number | null;
   foto?: string | null;
 }
@@ -40,6 +41,7 @@ export interface ActividadApi {
 export interface GrupoApi {
   idGrupo: number;
   clave: string;
+  periodo: string;
   cupoMaximo: number;
   cupoMinimo: number;
   genero: string;
@@ -107,6 +109,7 @@ export interface ActividadVista {
 export interface GrupoVista {
   id: number;
   clave: string;
+  periodo: string;
   nivel: string;
   dias: string[];
   horaInicio: string;

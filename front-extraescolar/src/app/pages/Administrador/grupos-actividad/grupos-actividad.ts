@@ -27,6 +27,7 @@ interface ValoresHorario {
 interface Grupo {
   id: number;
   clave: string;
+  periodo: string;
   nivel: string;
   dias: DiaClave[];
   horaInicio: number;
@@ -181,6 +182,7 @@ export class GruposActividad implements OnInit {
   readonly formulario = this.fb.nonNullable.group(
     {
       clave: ['', [Validators.required, Validators.maxLength(10)]],
+      periodo: ['', Validators.required],
       dias: this.fb.nonNullable.group({
         lunes: true,
         martes: true,
@@ -208,14 +210,13 @@ export class GruposActividad implements OnInit {
   }
 
   private cargarDatos(): void {
-    forkJoin([this.datos.grupos(), this.datos.listarUsuarios()]).subscribe({
-      next: ([grupos, usuarios]) => {
+    forkJoin([this.datos.grupos(), this.datos.listarEncargados()]).subscribe({
+      next: ([grupos, encargados]) => {
         const idActividad = Number(this.actividadId());
         const gruposActividad = grupos.filter((grupo) => grupo.idActividad === idActividad);
         this.grupos.set(gruposActividad.map((grupo) => this.mapearGrupo(grupo)));
         this.nombreActividad.set(gruposActividad[0]?.actividad ?? '');
 
-        const encargados = usuarios.filter((usuario) => usuario.idRol === 2);
         this.encargadosIds.clear();
         for (const usuario of encargados) {
           this.encargadosIds.set(this.nombreUsuario(usuario), usuario.idUsuario);
@@ -233,6 +234,7 @@ export class GruposActividad implements OnInit {
     return {
       id: grupo.id,
       clave: grupo.clave,
+      periodo: grupo.periodo,
       nivel: grupo.nivel,
       dias,
       horaInicio: this.horaNumero(grupo.horaInicio),
@@ -361,7 +363,7 @@ export class GruposActividad implements OnInit {
     control.markAsDirty();
   }
 
-  invalido(nombre: 'clave' | 'encargado' | 'lugar'): boolean {
+  invalido(nombre: 'clave' | 'periodo' | 'encargado' | 'lugar'): boolean {
     const c = this.formulario.controls[nombre];
     return c.invalid && (c.touched || this.intentoEnvio());
   }
@@ -370,6 +372,7 @@ export class GruposActividad implements OnInit {
     this.modo.set('crear');
     this.formulario.reset({
       clave: '',
+      periodo: '',
       dias: { lunes: true, martes: true, miercoles: true, jueves: true, viernes: true, sabado: true, domingo: true },
       horaInicio: 10,
       horaFin: 11,
@@ -392,6 +395,7 @@ export class GruposActividad implements OnInit {
     this.modo.set('editar');
     this.formulario.reset({
       clave: grupo.clave,
+      periodo: grupo.periodo,
       dias: {
         lunes: grupo.dias.includes('lunes'),
         martes: grupo.dias.includes('martes'),
@@ -436,6 +440,7 @@ export class GruposActividad implements OnInit {
 
     const payload = {
       clave: v.clave.trim(),
+      periodo: v.periodo.trim(),
       cupoMaximo: Number(v.cupoMaximo),
       cupoMinimo: Number(v.cupoMinimo),
       genero: v.genero,
