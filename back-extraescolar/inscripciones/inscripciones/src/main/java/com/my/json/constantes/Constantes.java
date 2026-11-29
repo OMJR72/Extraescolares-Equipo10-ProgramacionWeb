@@ -2,7 +2,7 @@ package com.my.json.constantes;
 
 public final class Constantes {
 
-    public static final String ROL_ESTUDIANTE = "Estudiante";
+    public static final String ROL_ALUMNO = "Alumno";
     public static final String ROL_ENCARGADO = "Encargado";
     public static final String ROL_ADMINISTRADOR = "Administrador";
 

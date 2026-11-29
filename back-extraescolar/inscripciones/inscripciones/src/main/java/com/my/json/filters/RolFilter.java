@@ -31,7 +31,10 @@ public class RolFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
 
-        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+        String ruta = req.getServletPath();
+        if (ruta == null || ruta.isBlank()) ruta = req.getRequestURI().substring(req.getContextPath().length());
+
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod()) || ruta.startsWith("/api/auth")) {
             chain.doFilter(request, response);
             return;
         }
@@ -41,8 +44,6 @@ public class RolFilter implements Filter {
             return;
         }
 
-        String ruta = req.getServletPath();
-        if (ruta == null || ruta.isBlank()) ruta = req.getRequestURI();
         if (!autorizado(req, ruta)) {
             Http.error(resp, 403, "No tienes permiso para realizar esta acción");
             return;
@@ -53,7 +54,8 @@ public class RolFilter implements Filter {
 
     private boolean autorizado(HttpServletRequest req, String ruta) {
         String metodo = req.getMethod();
-        boolean escritura = !"GET".equalsIgnoreCase(metodo) && !"HEAD".equalsIgnoreCase(metodo);
+        boolean lectura = "GET".equalsIgnoreCase(metodo) || "HEAD".equalsIgnoreCase(metodo);
+        boolean escritura = !lectura;
 
         if (ruta.startsWith("/api/grupos")) {
             return !escritura || Sesion.puedeGestionarGrupos(req);
@@ -62,9 +64,39 @@ public class RolFilter implements Filter {
             return !escritura || Sesion.puedeInscribirse(req);
         }
         if (ruta.startsWith("/api/usuarios")) {
-            return !escritura || Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR);
+            if (esPropio(req, ruta)
+                    && (lectura || "PATCH".equalsIgnoreCase(metodo) || "PUT".equalsIgnoreCase(metodo))) {
+                return true;
+            }
+            if (lectura) {
+                return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO);
+            }
+            return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR);
         }
         return true;
+    }
+
+    private boolean esPropio(HttpServletRequest req, String ruta) {
+        Integer idRuta = idUsuarios(ruta);
+        Integer idSesion = Sesion.idUsuario(req);
+        return idRuta != null && idSesion != null && idRuta.equals(idSesion);
+    }
+
+    private Integer idUsuarios(String ruta) {
+        String prefijo = "/api/usuarios/";
+        if (!ruta.startsWith(prefijo)) return null;
+        String segmento = ruta.substring(prefijo.length());
+        int fin = segmento.indexOf('/');
+        if (fin >= 0) segmento = segmento.substring(0, fin);
+        if (segmento.isBlank()) return null;
+        for (int i = 0; i < segmento.length(); i++) {
+            if (!Character.isDigit(segmento.charAt(i))) return null;
+        }
+        try {
+            return Integer.valueOf(segmento);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @Override

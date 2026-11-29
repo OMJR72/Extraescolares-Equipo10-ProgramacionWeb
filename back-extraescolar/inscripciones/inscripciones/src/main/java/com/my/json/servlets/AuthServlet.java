@@ -8,6 +8,7 @@ import com.my.json.dao.UsuarioDAO;
 import com.my.json.modelos.Rol;
 import com.my.json.modelos.Usuario;
 import com.my.json.util.Http;
+import com.my.json.util.Sesion;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,6 +18,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @WebServlet(urlPatterns = {"/api/auth", "/api/auth/*"})
 public class AuthServlet extends HttpServlet {
@@ -55,7 +57,7 @@ public class AuthServlet extends HttpServlet {
                 case "recuperar-clave" -> recuperarClave(body, resp);
                 case "validar-clave" -> validarClave(body, resp);
                 case "restablecer-contrasena" -> restablecerContrasena(body, resp);
-                case "foto" -> foto(body, resp);
+                case "foto" -> foto(body, req, resp);
                 default -> Http.error(resp, 404, "No encontrado");
             }
         } catch (SQLException e) {
@@ -78,7 +80,7 @@ public class AuthServlet extends HttpServlet {
         }
         Rol rol = usuario.getIdRol() == null ? null : roles.buscarPorId(usuario.getIdRol());
         String nombreRol = rol == null ? "" : rol.getNombre();
-        if (!Constantes.ROL_ESTUDIANTE.equals(nombreRol)
+        if (!Constantes.ROL_ALUMNO.equals(nombreRol)
                 && !Constantes.ROL_ENCARGADO.equals(nombreRol)
                 && !Constantes.ROL_ADMINISTRADOR.equals(nombreRol)) {
             Http.error(resp, 403, "Rol no válido");
@@ -168,14 +170,31 @@ public class AuthServlet extends HttpServlet {
         Http.mensaje(resp, "Contraseña restablecida");
     }
 
-    private void foto(Map<String, Object> body, HttpServletResponse resp) throws IOException, SQLException {
+    private void foto(Map<String, Object> body, HttpServletRequest req, HttpServletResponse resp)
+            throws IOException, SQLException {
         Object id = body.get("idUsuario");
         String foto = texto(body, "foto");
         if (id == null || foto.isEmpty()) {
             Http.error(resp, 400, "Datos incompletos");
             return;
         }
-        auth.guardarFoto(Integer.parseInt(id.toString()), foto);
+        Integer idSesion = Sesion.idUsuario(req);
+        int idUsuario;
+        try {
+            idUsuario = Integer.parseInt(id.toString());
+        } catch (NumberFormatException e) {
+            Http.error(resp, 400, "idUsuario inválido");
+            return;
+        }
+        if (idSesion == null) {
+            Http.error(resp, 401, "Inicia sesión para continuar");
+            return;
+        }
+        if (!Objects.equals(idSesion, idUsuario)) {
+            Http.error(resp, 403, "Solo puedes actualizar tu propia foto");
+            return;
+        }
+        auth.guardarFoto(idUsuario, foto);
         Http.mensaje(resp, "Foto actualizada");
     }
 

@@ -41,6 +41,6 @@ public final class Sesion {
     }
 
     public static boolean puedeInscribirse(HttpServletRequest req) {
-        return tieneRol(req, Constantes.ROL_ESTUDIANTE);
+        return tieneRol(req, Constantes.ROL_ALUMNO);
     }
 }

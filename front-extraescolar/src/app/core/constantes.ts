@@ -1,7 +1,7 @@
 import { RolFront } from './models';
 
 export const ROLES = {
-  ESTUDIANTE: 'Estudiante',
+  ALUMNO: 'Alumno',
   ENCARGADO: 'Encargado',
   ADMINISTRADOR: 'Administrador',
 } as const;
@@ -13,7 +13,7 @@ export const ESTATUS = {
 } as const;
 
 export const ROL_FRONT_POR_NOMBRE: Record<string, RolFront> = {
-  [ROLES.ESTUDIANTE]: 'alumno',
+  [ROLES.ALUMNO]: 'alumno',
   [ROLES.ENCARGADO]: 'encargado',
   [ROLES.ADMINISTRADOR]: 'administrador',
 };

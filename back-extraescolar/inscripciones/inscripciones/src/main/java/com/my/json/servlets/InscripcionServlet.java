@@ -6,7 +6,9 @@ package com.my.json.servlets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.my.json.constantes.Constantes;
 import com.my.json.dao.InscripcionDAO;
+import com.my.json.modelos.Inscripcion;
 import com.my.json.util.Http;
 import com.my.json.util.Sesion;
 import com.my.json.util.ValidacionException;
@@ -18,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Objects;
 /**
  *
  * @author DELL
@@ -41,18 +44,24 @@ public class InscripcionServlet extends HttpServlet {
         try {
             String[] ids = Http.ids(req);
             if (ids.length == 0) {
-                String idUsuario = req.getParameter("idUsuario");
-                if (idUsuario == null || idUsuario.isBlank()) {
+                String idUsuarioParam = req.getParameter("idUsuario");
+                if (idUsuarioParam == null || idUsuarioParam.isBlank()) {
+                    if (!puedeVerTodas(req)) {
+                        Http.error(resp, 403, "No tienes permiso para listar inscripciones");
+                        return;
+                    }
                     Http.enviar(resp, 200, dao.listar());
-                } else {
-                    Http.enviar(resp, 200, dao.listarVigentesPorUsuario(Integer.parseInt(idUsuario)));
+                    return;
                 }
+                int idUsuario = Integer.parseInt(idUsuarioParam);
+                if (!puedeVerUsuario(req, resp, idUsuario)) return;
+                Http.enviar(resp, 200, dao.listarVigentesPorUsuario(idUsuario));
                 return;
             }
             if (ids.length != 1) { Http.error(resp, 400, "Id inválido"); return; }
-            var obj = dao.buscarPorId(Integer.parseInt(ids[0]));
+            Inscripcion obj = dao.buscarPorId(Integer.parseInt(ids[0]));
             if (obj == null) Http.error(resp, 404, "No encontrado");
-            else Http.enviar(resp, 200, obj);
+            else if (puedeVerInscripcion(req, resp, obj)) Http.enviar(resp, 200, obj);
         } catch (NumberFormatException e) {
             Http.error(resp, 400, "Id inválido");
         } catch (SQLException e) {
@@ -108,9 +117,30 @@ public class InscripcionServlet extends HttpServlet {
         }
     }
 
+    private boolean puedeVerTodas(HttpServletRequest req) {
+        return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO);
+    }
+
+    private boolean puedeVerUsuario(HttpServletRequest req, HttpServletResponse resp, int idUsuario)
+            throws IOException {
+        if (puedeVerTodas(req)) return true;
+        if (Sesion.puedeInscribirse(req) && Objects.equals(Sesion.idUsuario(req), idUsuario)) return true;
+        Http.error(resp, 403, "Solo puedes ver tus propias inscripciones");
+        return false;
+    }
+
+    private boolean puedeVerInscripcion(HttpServletRequest req, HttpServletResponse resp, Inscripcion inscripcion)
+            throws IOException {
+        if (puedeVerTodas(req)) return true;
+        if (Sesion.puedeInscribirse(req)
+                && Objects.equals(Sesion.idUsuario(req), inscripcion.getIdUsuario())) return true;
+        Http.error(resp, 403, "Solo puedes ver tus propias inscripciones");
+        return false;
+    }
+
     private boolean puedeInscribirse(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (Sesion.puedeInscribirse(req) && Sesion.idUsuario(req) != null) return true;
-        Http.error(resp, 403, "Solo un estudiante puede gestionar sus inscripciones");
+        Http.error(resp, 403, "Solo un alumno puede gestionar sus inscripciones");
         return false;
     }
 

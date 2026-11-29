@@ -59,13 +59,8 @@ export class LoginComponent {
       .login(this.username.trim(), this.password)
       .pipe(finalize(() => (this.cargando = false)))
       .subscribe({
-        next: (usuario) => {
+        next: () => {
           const rol = this.auth.rol();
-          if (rol !== this.selectedRole) {
-            this.error = 'Tu usuario no corresponde al perfil seleccionado.';
-            this.auth.logout(false);
-            return;
-          }
           void this.router.navigate(['/', rol, 'inicio']);
         },
         error: (err) => {

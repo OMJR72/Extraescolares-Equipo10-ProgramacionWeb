@@ -79,7 +79,7 @@ public class GrupoServlet extends HttpServlet {
         try {
             Grupo obj = Http.MAPPER.readValue(req.getReader(), Grupo.class);
             if (!validarPeriodo(obj, resp)) return;
-            if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) obj.setIdUsuario(Sesion.idUsuario(req));
+            if (!validarResponsable(obj, req, resp)) return;
             Http.enviar(resp, 201, dao.crear(obj));
         } catch (JsonProcessingException e) {
             Http.error(resp, 400, "JSON de entrada inválido");
@@ -98,7 +98,7 @@ public class GrupoServlet extends HttpServlet {
             if (actual == null) return;
             Grupo obj = Http.MAPPER.readValue(req.getReader(), Grupo.class);
             if (!validarPeriodo(obj, resp)) return;
-            if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) obj.setIdUsuario(actual.getIdUsuario());
+            if (!validarResponsable(obj, req, resp)) return;
             if (dao.actualizar(Integer.parseInt(ids[0]), obj)) Http.mensaje(resp, "Actualizado por completo");
             else Http.error(resp, 404, "No encontrado");
         } catch (NumberFormatException | JsonProcessingException e) {
@@ -117,7 +117,7 @@ public class GrupoServlet extends HttpServlet {
             if (actual == null) return;
             Grupo obj = Http.MAPPER.readValue(req.getReader(), Grupo.class);
             if (!validarPeriodo(obj, resp)) return;
-            if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) obj.setIdUsuario(actual.getIdUsuario());
+            if (!validarResponsable(obj, req, resp)) return;
             if (dao.actualizarParcial(Integer.parseInt(ids[0]), obj)) Http.mensaje(resp, "Actualizado parcialmente");
             else Http.error(resp, 404, "No encontrado");
         } catch (NumberFormatException | JsonProcessingException e) {
@@ -167,6 +167,19 @@ public class GrupoServlet extends HttpServlet {
         if (Sesion.puedeGestionarGrupos(req)) return true;
         Http.error(resp, 403, "Solo un encargado o administrador puede gestionar grupos");
         return false;
+    }
+
+    private boolean validarResponsable(Grupo grupo, HttpServletRequest req, HttpServletResponse resp)
+            throws IOException {
+        if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) {
+            grupo.setIdUsuario(Sesion.idUsuario(req));
+            return true;
+        }
+        if (Objects.equals(grupo.getIdUsuario(), Sesion.idUsuario(req))) {
+            Http.error(resp, 400, "El administrador no puede ser responsable de grupos");
+            return false;
+        }
+        return true;
     }
 
     private boolean validarPeriodo(Grupo grupo, HttpServletResponse resp) throws IOException {
