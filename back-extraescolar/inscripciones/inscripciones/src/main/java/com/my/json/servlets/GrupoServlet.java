@@ -143,7 +143,8 @@ public class GrupoServlet extends HttpServlet {
         }
     }
 
-    private Grupo grupoAccesible(HttpServletRequest req, HttpServletResponse resp, int id) throws IOException {
+    private Grupo grupoAccesible(HttpServletRequest req, HttpServletResponse resp, int id)
+            throws IOException, SQLException {
         Grupo actual = dao.buscarPorId(id);
         if (actual == null) {
             Http.error(resp, 404, "No encontrado");
