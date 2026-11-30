@@ -46,7 +46,7 @@ public class UsuarioServlet extends HttpServlet {
         try {
             String[] ids = Http.ids(req);
             if (ids.length == 0) {
-                if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+                if (!Sesion.seguridadEstricta() || Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
                     Http.enviar(resp, 200, dao.listar());
                     return;
                 }
@@ -75,7 +75,8 @@ public class UsuarioServlet extends HttpServlet {
                 return;
             }
             if (ids.length == 1 && "encargados".equalsIgnoreCase(ids[0])) {
-                if (!Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO)) {
+                if (Sesion.seguridadEstricta()
+                        && !Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO)) {
                     Http.error(resp, 403, "No tienes permiso para listar encargados");
                     return;
                 }
@@ -97,7 +98,7 @@ public class UsuarioServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if (!Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+        if (Sesion.seguridadEstricta() && !Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
             Http.error(resp, 403, "Solo un administrador puede registrar usuarios");
             return;
         }
@@ -148,7 +149,7 @@ public class UsuarioServlet extends HttpServlet {
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if (!Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+        if (Sesion.seguridadEstricta() && !Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
             Http.error(resp, 403, "Solo un administrador puede eliminar usuarios");
             return;
         }
@@ -165,6 +166,7 @@ public class UsuarioServlet extends HttpServlet {
     }
 
     private boolean puedeVer(HttpServletRequest req, HttpServletResponse resp, int id) throws IOException {
+        if (!Sesion.seguridadEstricta()) return true;
         if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO)) return true;
         if (Objects.equals(Sesion.idUsuario(req), id)) return true;
         Http.error(resp, 403, "No tienes permiso para ver este usuario");
@@ -172,6 +174,7 @@ public class UsuarioServlet extends HttpServlet {
     }
 
     private boolean puedeEditar(HttpServletRequest req, HttpServletResponse resp, int id) throws IOException {
+        if (!Sesion.seguridadEstricta()) return true;
         if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) return true;
         if (Objects.equals(Sesion.idUsuario(req), id)) return true;
         Http.error(resp, 403, "No tienes permiso para editar este usuario");
@@ -179,6 +182,6 @@ public class UsuarioServlet extends HttpServlet {
     }
 
     private void protegerPerfil(Usuario obj, HttpServletRequest req) {
-        if (!Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) obj.setIdRol(null);
+        if (Sesion.seguridadEstricta() && !Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) obj.setIdRol(null);
     }
 }

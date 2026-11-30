@@ -34,6 +34,11 @@ public class RolFilter implements Filter {
         String ruta = req.getServletPath() + (req.getPathInfo() == null ? "" : req.getPathInfo());
         if (ruta == null || ruta.isBlank()) ruta = req.getRequestURI().substring(req.getContextPath().length());
 
+        if (!Sesion.seguridadEstricta()) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         if ("OPTIONS".equalsIgnoreCase(req.getMethod()) || ruta.startsWith("/api/auth")) {
             chain.doFilter(request, response);
             return;

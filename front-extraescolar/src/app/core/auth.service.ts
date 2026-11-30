@@ -2,10 +2,8 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin, map, Observable, of, tap, throwError } from 'rxjs';
 import { ApiService } from './api.service';
-import { ROL_FRONT_POR_NOMBRE } from './constantes';
+import { CLAVE_SESION_USUARIO, idUsuarioSesion, ROL_FRONT_POR_NOMBRE } from './constantes';
 import { MensajeApi, RolFront, UsuarioApi } from './models';
-
-const CLAVE_SESION = 'extraescolares-usuario';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -22,7 +20,7 @@ export class AuthService {
 
   logout(redirigir = true): void {
     this.api.post<MensajeApi>('auth/logout', {}).subscribe({ error: () => undefined });
-    sessionStorage.removeItem(CLAVE_SESION);
+    sessionStorage.removeItem(CLAVE_SESION_USUARIO);
     this.usuario.set(null);
     if (redirigir) void this.router.navigate(['/login']);
   }
@@ -67,7 +65,7 @@ export class AuthService {
   }
 
   subirFoto(foto: string): Observable<MensajeApi> {
-    const idUsuario = this.usuario()?.idUsuario;
+    const idUsuario = this.usuario()?.idUsuario ?? idUsuarioSesion();
     if (!idUsuario) throw new Error('No hay sesión activa');
     return this.api.post<MensajeApi>('auth/foto', { idUsuario, foto }).pipe(
       tap(() => {
@@ -106,7 +104,7 @@ export class AuthService {
     };
     this.usuario.set(completo);
     try {
-      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(completo));
+      sessionStorage.setItem(CLAVE_SESION_USUARIO, JSON.stringify(completo));
     } catch {
       this.usuario.set(completo);
     }
@@ -114,7 +112,7 @@ export class AuthService {
 
   private restaurar(): UsuarioApi | null {
     try {
-      const dato = sessionStorage.getItem(CLAVE_SESION);
+      const dato = sessionStorage.getItem(CLAVE_SESION_USUARIO);
       return dato ? (JSON.parse(dato) as UsuarioApi) : null;
     } catch {
       return null;

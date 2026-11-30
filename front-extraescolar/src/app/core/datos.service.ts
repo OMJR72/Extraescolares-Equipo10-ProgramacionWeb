@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { ApiService } from './api.service';
-import { esInscripcionVigente } from './constantes';
+import { esInscripcionVigente, idUsuarioSesion, rolSesion, ROLES } from './constantes';
 import {
   ActividadApi,
   ActividadRequisitoApi,
@@ -53,11 +53,22 @@ export class DatosService {
   }
 
   listarGrupos(periodo?: string): Observable<GrupoApi[]> {
-    return this.api.get<GrupoApi[]>('grupos', periodo ? { periodo } : undefined);
+    const params: Record<string, string | number> = {};
+    if (periodo) params['periodo'] = periodo;
+    const id = idUsuarioSesion();
+    if (id && rolSesion() === ROLES.ENCARGADO) params['idUsuario'] = id;
+    return this.api.get<GrupoApi[]>('grupos', Object.keys(params).length ? params : undefined);
   }
 
   listarInscripciones(): Observable<InscripcionApi[]> {
-    return this.api.get<InscripcionApi[]>('inscripciones');
+    const params: Record<string, string | number> = {};
+    const id = idUsuarioSesion();
+    const rol = rolSesion();
+    if (id && rol && rol !== ROLES.ADMINISTRADOR) {
+      params['idUsuario'] = id;
+      params['rol'] = rol;
+    }
+    return this.api.get<InscripcionApi[]>('inscripciones', Object.keys(params).length ? params : undefined);
   }
 
   listarHorarios(): Observable<HorarioApi[]> {
@@ -152,11 +163,14 @@ export class DatosService {
   }
 
   crearInscripcion(inscripcion: Partial<InscripcionApi>): Observable<InscripcionApi> {
-    return this.api.post<InscripcionApi>('inscripciones', inscripcion);
+    const id = idUsuarioSesion();
+    const cuerpo = id ? { ...inscripcion, idUsuario: id } : inscripcion;
+    return this.api.post<InscripcionApi>('inscripciones', cuerpo);
   }
 
   darDeBajaInscripcion(id: number): Observable<unknown> {
-    return this.api.delete(`inscripciones/${id}`);
+    const idUsuario = idUsuarioSesion();
+    return this.api.delete(`inscripciones/${id}`, idUsuario ? { idUsuario } : undefined);
   }
 
   crearMensaje(mensaje: Partial<MensajeGrupoApi>): Observable<MensajeGrupoApi> {

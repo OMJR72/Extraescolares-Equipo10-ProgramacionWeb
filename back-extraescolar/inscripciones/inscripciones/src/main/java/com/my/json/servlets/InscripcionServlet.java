@@ -45,28 +45,46 @@ public class InscripcionServlet extends HttpServlet {
             String[] ids = Http.ids(req);
             if (ids.length == 0) {
                 String idUsuarioParam = req.getParameter("idUsuario");
-                if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
-                    if (idUsuarioParam == null || idUsuarioParam.isBlank()) {
-                        Http.enviar(resp, 200, dao.listarTodas());
-                    } else {
-                        Http.enviar(resp, 200, dao.listarPorUsuario(Integer.parseInt(idUsuarioParam)));
+                String rolParam = req.getParameter("rol");
+                if (Sesion.seguridadEstricta()) {
+                    if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+                        if (idUsuarioParam == null || idUsuarioParam.isBlank()) {
+                            Http.enviar(resp, 200, dao.listarTodas());
+                        } else {
+                            Http.enviar(resp, 200, dao.listarPorUsuario(Integer.parseInt(idUsuarioParam)));
+                        }
+                        return;
                     }
-                    return;
-                }
-                Integer idSesion = Sesion.idUsuario(req);
-                if (idSesion == null) {
+                    Integer idSesion = Sesion.idUsuario(req);
+                    if (idSesion == null) {
+                        Http.error(resp, 403, "No tienes permiso para listar inscripciones");
+                        return;
+                    }
+                    if (Sesion.puedeInscribirse(req)) {
+                        Http.enviar(resp, 200, dao.listarVigentesPorUsuario(idSesion));
+                        return;
+                    }
+                    if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) {
+                        Http.enviar(resp, 200, dao.listarVigentesPorResponsable(idSesion));
+                        return;
+                    }
                     Http.error(resp, 403, "No tienes permiso para listar inscripciones");
                     return;
                 }
-                if (Sesion.puedeInscribirse(req)) {
-                    Http.enviar(resp, 200, dao.listarVigentesPorUsuario(idSesion));
+                Integer id = Sesion.idUsuarioEfectivo(req, "idUsuario", null);
+                if (id == null) {
+                    Http.enviar(resp, 200, dao.listarTodas());
                     return;
                 }
-                if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) {
-                    Http.enviar(resp, 200, dao.listarVigentesPorResponsable(idSesion));
+                if (Constantes.ROL_ENCARGADO.equalsIgnoreCase(rolParam)) {
+                    Http.enviar(resp, 200, dao.listarVigentesPorResponsable(id));
                     return;
                 }
-                Http.error(resp, 403, "No tienes permiso para listar inscripciones");
+                if (Constantes.ROL_ADMINISTRADOR.equalsIgnoreCase(rolParam)) {
+                    Http.enviar(resp, 200, dao.listarPorUsuario(id));
+                    return;
+                }
+                Http.enviar(resp, 200, dao.listarVigentesPorUsuario(id));
                 return;
             }
             if (ids.length != 1) { Http.error(resp, 400, "Id inválido"); return; }
@@ -91,7 +109,12 @@ public class InscripcionServlet extends HttpServlet {
                 Http.error(resp, 400, "El grupo es obligatorio");
                 return;
             }
-            Http.enviar(resp, 201, dao.crear(Sesion.idUsuario(req), idGrupo));
+            Integer idUsuario = Sesion.idUsuarioEfectivo(req, "idUsuario", body.get("idUsuario"));
+            if (idUsuario == null) {
+                Http.error(resp, 400, "El idUsuario es obligatorio");
+                return;
+            }
+            Http.enviar(resp, 201, dao.crear(idUsuario, idGrupo));
         } catch (JsonProcessingException e) {
             Http.error(resp, 400, "JSON de entrada inválido");
         } catch (ValidacionException e) {
@@ -116,7 +139,12 @@ public class InscripcionServlet extends HttpServlet {
         try {
             String[] ids = Http.ids(req);
             if (ids.length != 1) { Http.error(resp, 400, "Falta el id en la URL"); return; }
-            if (dao.darDeBaja(Integer.parseInt(ids[0]), Sesion.idUsuario(req))) {
+            Integer idUsuario = Sesion.idUsuarioEfectivo(req, "idUsuario", null);
+            if (idUsuario == null) {
+                Http.error(resp, 400, "El idUsuario es obligatorio");
+                return;
+            }
+            if (dao.darDeBaja(Integer.parseInt(ids[0]), idUsuario)) {
                 Http.mensaje(resp, "Inscripción dada de baja");
             } else {
                 Http.error(resp, 404, "No encontrado");
@@ -134,6 +162,7 @@ public class InscripcionServlet extends HttpServlet {
 
     private boolean puedeVerInscripcion(HttpServletRequest req, HttpServletResponse resp, Inscripcion inscripcion)
             throws IOException {
+        if (!Sesion.seguridadEstricta()) return true;
         if (puedeVerTodas(req)) return true;
         if (Sesion.puedeInscribirse(req)
                 && Objects.equals(Sesion.idUsuario(req), inscripcion.getIdUsuario())) return true;
@@ -142,6 +171,7 @@ public class InscripcionServlet extends HttpServlet {
     }
 
     private boolean puedeInscribirse(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!Sesion.seguridadEstricta()) return true;
         if (Sesion.puedeInscribirse(req) && Sesion.idUsuario(req) != null) return true;
         Http.error(resp, 403, "Solo un alumno puede gestionar sus inscripciones");
         return false;

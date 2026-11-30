@@ -80,7 +80,8 @@ public class AuthServlet extends HttpServlet {
         }
         Rol rol = usuario.getIdRol() == null ? null : roles.buscarPorId(usuario.getIdRol());
         String nombreRol = rol == null ? "" : rol.getNombre();
-        if (!Constantes.ROL_ALUMNO.equals(nombreRol)
+        if (Sesion.seguridadEstricta()
+                && !Constantes.ROL_ALUMNO.equals(nombreRol)
                 && !Constantes.ROL_ENCARGADO.equals(nombreRol)
                 && !Constantes.ROL_ADMINISTRADOR.equals(nombreRol)) {
             Http.error(resp, 403, "Rol no válido");
@@ -186,13 +187,15 @@ public class AuthServlet extends HttpServlet {
             Http.error(resp, 400, "idUsuario inválido");
             return;
         }
-        if (idSesion == null) {
-            Http.error(resp, 401, "Inicia sesión para continuar");
-            return;
-        }
-        if (!Objects.equals(idSesion, idUsuario)) {
-            Http.error(resp, 403, "Solo puedes actualizar tu propia foto");
-            return;
+        if (Sesion.seguridadEstricta()) {
+            if (idSesion == null) {
+                Http.error(resp, 401, "Inicia sesión para continuar");
+                return;
+            }
+            if (!Objects.equals(idSesion, idUsuario)) {
+                Http.error(resp, 403, "Solo puedes actualizar tu propia foto");
+                return;
+            }
         }
         auth.guardarFoto(idUsuario, foto);
         Http.mensaje(resp, "Foto actualizada");

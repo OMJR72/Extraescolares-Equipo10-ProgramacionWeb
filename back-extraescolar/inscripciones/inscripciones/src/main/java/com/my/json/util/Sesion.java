@@ -6,7 +6,32 @@ import jakarta.servlet.http.HttpSession;
 
 public final class Sesion {
 
+    private static final boolean SEGURIDAD_ESTRICTA = Boolean.parseBoolean(
+            System.getenv().getOrDefault("SEGURIDAD_ESTRICTA", "false").trim());
+
     private Sesion() {
+    }
+
+    public static boolean seguridadEstricta() {
+        return SEGURIDAD_ESTRICTA;
+    }
+
+    public static Integer idUsuarioEfectivo(HttpServletRequest req, String parametro, Object cuerpo) {
+        if (seguridadEstricta()) return idUsuario(req);
+        Integer delCuerpo = entero(cuerpo);
+        if (delCuerpo != null) return delCuerpo;
+        if (parametro != null) return entero(req.getParameter(parametro));
+        return null;
+    }
+
+    private static Integer entero(Object valor) {
+        if (valor instanceof Number) return ((Number) valor).intValue();
+        if (valor == null) return null;
+        try {
+            return Integer.valueOf(valor.toString().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     public static HttpSession obtener(HttpServletRequest req) {

@@ -33,9 +33,9 @@ export class ApiService {
       .pipe(catchError((error) => this.error(error)));
   }
 
-  delete<T>(recurso: string): Observable<T> {
+  delete<T>(recurso: string, params?: Record<string, string | number>): Observable<T> {
     return this.http
-      .delete<T>(this.url(recurso), { withCredentials: true })
+      .delete<T>(this.url(recurso), { params: this.params(params), withCredentials: true })
       .pipe(catchError((error) => this.error(error)));
   }
 
