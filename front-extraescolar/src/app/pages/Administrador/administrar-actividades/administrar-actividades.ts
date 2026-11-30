@@ -24,19 +24,19 @@ export class AdministrarActividades {
     {
       id: 'academicas',
       titulo: 'Academicas',
-      imagen: 'academicas.jpg',
+      imagen: '/categorias/academicas.jpg',
       descripcionImagen: 'Matraz con líquido morado, modelo de ADN y microscopio',
     },
     {
       id: 'culturales',
       titulo: 'Culturales',
-      imagen: 'culturales.jpg',
+      imagen: '/categorias/culturales.jpg',
       descripcionImagen: 'Mástil de una guitarra clásica tocada por una persona',
     },
     {
       id: 'deportivas',
       titulo: 'Deportivas',
-      imagen: 'deportivas.jpg',
+      imagen: '/categorias/deportivas.jpg',
       descripcionImagen: 'Balones de básquetbol, fútbol americano, fútbol y pelotas de béisbol y tenis',
     },
   ];
