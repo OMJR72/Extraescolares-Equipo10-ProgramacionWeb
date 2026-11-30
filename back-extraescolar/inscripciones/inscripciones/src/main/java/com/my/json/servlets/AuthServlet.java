@@ -93,7 +93,7 @@ public class AuthServlet extends HttpServlet {
             Http.error(resp, 403, "Esta cuenta no tiene acceso con el rol seleccionado");
             return;
         }
-        
+
         HttpSession sesionAnterior = req.getSession(false);
         if (sesionAnterior != null) sesionAnterior.invalidate();
         HttpSession sesion = req.getSession(true);
