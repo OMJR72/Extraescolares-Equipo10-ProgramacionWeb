@@ -5,7 +5,7 @@
         <h1>Mis grupos</h1>
         <p>Consulta los grupos a tu cargo y revisa la información de cada uno.</p>
       </div>
-      <span class="ui-badge ui-badge--info">{{ grupos.length }} grupos asignados</span>
+      <span class="ui-badge ui-badge--info">{{ grupos().length }} grupos asignados</span>
     </header>
 
     <div class="filtros-card ui-card">
@@ -17,9 +17,10 @@
             <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
         </span>
-        <input id="busqueda" class="ui-input" type="search" [(ngModel)]="busqueda" (ngModelChange)="alBuscar()"
+        <input id="busqueda" class="ui-input" type="search" [value]="busqueda()"
+          (input)="alBuscar($any($event.target).value)"
           placeholder="Actividad, grupo, horario o aula">
-        @if (busqueda) {
+        @if (busqueda()) {
           <button class="limpiar-busqueda" type="button" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -28,18 +29,18 @@
         }
       </div>
       <p class="resultados" aria-live="polite">
-        @if (error) {
-          {{ error }}
-        } @else if (cargando) {
+        @if (error()) {
+          {{ error() }}
+        } @else if (cargando()) {
           Cargando grupos...
         } @else {
-          Mostrando {{ gruposFiltrados.length }} de {{ grupos.length }} grupos
+          Mostrando {{ gruposFiltrados().length }} de {{ grupos().length }} grupos
         }
       </p>
     </div>
 
     <div class="grupos">
-      @for (g of gruposPaginados; track g.id) {
+      @for (g of gruposPaginados(); track g.id) {
         <article class="tarjeta ui-card" [attr.aria-labelledby]="'actividad-' + g.id">
           <div class="tarjeta-cabecera">
             <span class="tarjeta-icono" aria-hidden="true">
@@ -87,7 +88,7 @@
       }
     </div>
 
-    @if (gruposFiltrados.length === 0) {
+    @if (gruposFiltrados().length === 0) {
       <div class="empty ui-card">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
@@ -99,26 +100,26 @@
       </div>
     }
 
-    @if (gruposFiltrados.length > 0) {
+    @if (gruposFiltrados().length > 0) {
       <nav class="paginacion ui-card" aria-label="Paginación de grupos">
-        <button class="pagina" type="button" [disabled]="paginaActual === 1" aria-label="Página anterior"
-          (click)="irAPagina(paginaActual - 1)">
+        <button class="pagina" type="button" [disabled]="paginaActual() === 1" aria-label="Página anterior"
+          (click)="irAPagina(paginaActual() - 1)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" />
           </svg>
         </button>
-        @for (p of paginas; track p; let i = $index) {
+        @for (p of paginas(); track p; let i = $index) {
           @if (i === 3) {
             <span class="puntos" aria-hidden="true">…</span>
           }
-          <button class="pagina" type="button" [class.pagina--activa]="p === paginaActual"
-            [attr.aria-current]="p === paginaActual ? 'page' : null" (click)="irAPagina(p)">
+          <button class="pagina" type="button" [class.pagina--activa]="p === paginaActual()"
+            [attr.aria-current]="p === paginaActual() ? 'page' : null" (click)="irAPagina(p)">
             {{ p }}
           </button>
         }
-        <button class="pagina" type="button" [disabled]="paginaActual === paginas[paginas.length - 1]"
-          aria-label="Página siguiente" (click)="irAPagina(paginas[paginas.length - 1])">
+        <button class="pagina" type="button" [disabled]="paginaActual() === paginas()[paginas().length - 1]"
+          aria-label="Página siguiente" (click)="irAPagina(paginaActual() + 1)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" />
