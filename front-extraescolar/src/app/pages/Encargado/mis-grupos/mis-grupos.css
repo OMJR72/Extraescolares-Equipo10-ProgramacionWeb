@@ -20,6 +20,11 @@
 .tarjeta-icono svg{width:24px;height:24px}
 .tarjeta-titulo{margin:0;font-size:20px}
 .tarjeta-datos{display:grid;gap:var(--space-2);margin:0}
+.tarjeta-accion svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 .dato{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--color-border-soft)}
 .dato dt{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text-secondary);font-size:14px}
 .dato dd{margin:0;font-weight:700}
