@@ -69,6 +69,7 @@ public class AuthServlet extends HttpServlet {
             throws IOException, SQLException {
         String email = texto(body, "email");
         String password = texto(body, "password");
+        String rolSolicitado = texto(body, "rol");
         if (email.isEmpty() || password.isEmpty()) {
             Http.error(resp, 400, "Correo y contraseña son obligatorios");
             return;
@@ -87,6 +88,12 @@ public class AuthServlet extends HttpServlet {
             Http.error(resp, 403, "Rol no válido");
             return;
         }
+
+        if (!rolSolicitado.isEmpty() && !rolSolicitado.equalsIgnoreCase(nombreRol)) {
+            Http.error(resp, 403, "Esta cuenta no tiene acceso con el rol seleccionado");
+            return;
+        }
+        
         HttpSession sesionAnterior = req.getSession(false);
         if (sesionAnterior != null) sesionAnterior.invalidate();
         HttpSession sesion = req.getSession(true);
