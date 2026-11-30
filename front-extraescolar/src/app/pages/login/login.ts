@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';   // <-- agrega ChangeDetectorRef
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs/operators';
+import { finalize, timeout } from 'rxjs/operators';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { RolFront } from '../../core/models';
@@ -19,6 +19,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly roles: { valor: RolUsuario; etiqueta: string }[] = [
     { valor: 'alumno', etiqueta: 'Alumno' },
@@ -36,12 +37,12 @@ export class LoginComponent {
   username: string = '';
   password: string = '';
   showPassword: boolean = false;
-  cargando = false;
-  error = '';
+  readonly cargando = signal(false);
+  readonly error = signal('');
 
   selectRole(role: RolUsuario) {
     this.selectedRole = role;
-    this.error = '';
+    this.error.set('');
   }
 
   togglePassword() {
@@ -49,22 +50,30 @@ export class LoginComponent {
   }
 
   login() {
-    this.error = '';
+    this.error.set('');
     if (!this.username.trim() || !this.password) {
-      this.error = 'Escribe tu correo y tu contraseña.';
+      this.error.set('Escribe tu correo y tu contraseña.');
       return;
     }
-    this.cargando = true;
+    this.cargando.set(true);
+
     this.auth
       .login(this.username.trim(), this.password, this.selectedRole)
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(
+        timeout(60000),
+        finalize(() => {
+          this.cargando.set(false);
+          this.cdr.detectChanges();
+        })
+      )
       .subscribe({
         next: () => {
           const rol = this.auth.rol();
           void this.router.navigate(['/', rol, 'inicio']);
         },
         error: (err) => {
-          this.error = this.api.mensaje(err);
+          this.error.set(this.api.mensaje(err));
+          this.cdr.detectChanges();
         },
       });
   }
