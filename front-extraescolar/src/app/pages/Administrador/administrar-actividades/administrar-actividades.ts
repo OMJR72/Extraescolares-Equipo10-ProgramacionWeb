@@ -68,6 +68,10 @@ export class AdministrarActividades {
     void this.router.navigate(['/administrador', `actividades-${categoria.id}`]);
   }
 
+  volver(): void {
+    void this.router.navigate(['/administrador', 'inicio']);
+  }
+
   cerrarSesion(): void {
     this.auth.logout();
   }

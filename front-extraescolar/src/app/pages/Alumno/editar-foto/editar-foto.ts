@@ -25,6 +25,9 @@ export class EditarFoto {
       .perfil('alumno')
       .pipe(finalize(() => (this.cargando = false)))
       .subscribe({
+        next: (usuario) => {
+          if (usuario.foto) this.preview = usuario.foto;
+        },
         error: (error) => {
           this.mensaje = this.api.mensaje(error);
         },

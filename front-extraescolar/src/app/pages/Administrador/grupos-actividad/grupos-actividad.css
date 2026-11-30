@@ -75,6 +75,7 @@ tbody tr:last-child td{border-bottom:0}
 .select svg{position:absolute;top:50%;right:12px;width:16px;color:var(--color-text-secondary);transform:translateY(-50%);pointer-events:none}
 .por-defecto{color:var(--color-text-secondary)}
 .textarea{min-height:92px;resize:vertical}
+.ayuda{color:var(--color-text-secondary);font-size:12px;font-weight:500}
 .acciones-modal{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .check{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 16px;border-radius:50%;background:var(--color-success-soft);color:var(--color-success)}
 .check svg{width:28px;height:28px}

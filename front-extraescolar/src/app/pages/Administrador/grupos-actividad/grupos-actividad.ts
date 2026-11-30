@@ -455,15 +455,23 @@ export class GruposActividad implements OnInit {
       ? this.datos.actualizarGrupo(grupo.id, payload).pipe(map(() => grupo.id))
       : this.datos.crearGrupo(payload).pipe(map((creado: GrupoApi) => creado.idGrupo));
 
-    peticion.pipe(switchMap((idGrupo) => this.sincronizarHorarios(idGrupo, v))).subscribe({
-      next: () => {
-        this.mensajeExito.set(editando ? 'El grupo se modificó correctamente' : 'El grupo se creó correctamente');
-        this.mostrarExito.set(true);
-        this.cerrarModal();
-        this.cargarDatos();
-      },
-      error: (error) => this.mostrarError(error),
-    });
+    peticion
+      .pipe(
+        switchMap((idGrupo) =>
+          this.sincronizarHorarios(idGrupo, v).pipe(
+            switchMap(() => this.datos.guardarRequisitosGrupo(idGrupo, v.requisitos))
+          )
+        )
+      )
+      .subscribe({
+        next: () => {
+          this.mensajeExito.set(editando ? 'El grupo se modificó correctamente' : 'El grupo se creó correctamente');
+          this.mostrarExito.set(true);
+          this.cerrarModal();
+          this.cargarDatos();
+        },
+        error: (error) => this.mostrarError(error),
+      });
   }
 
   pedirConfirmacionEliminar(): void {
@@ -502,6 +510,10 @@ export class GruposActividad implements OnInit {
     const grupo = this.grupoSeleccionado();
     if (!grupo) return;
     this.router.navigate(['/administrador/actividades', this.categoria(), this.actividadId(), 'grupos', grupo.id]);
+  }
+
+  volver(): void {
+    void this.router.navigate(['/administrador', `actividades-${this.categoria()}`]);
   }
 
   cerrarSesion(): void {

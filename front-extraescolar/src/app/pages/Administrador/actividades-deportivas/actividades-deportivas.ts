@@ -64,6 +64,8 @@ export class ActividadesDeportivas implements OnInit {
   readonly mostrarModalCrear = signal(false);
   readonly mostrarModalEditar = signal(false);
   readonly mostrarExito = signal(false);
+  readonly mostrarConfirmarEliminar = signal(false);
+  readonly actividadPorEliminar = signal<Actividad | null>(null);
   readonly mensajeExito = signal('¡Actividad Guardada!');
 
   readonly formularioBusqueda = new FormGroup({
@@ -157,14 +159,35 @@ export class ActividadesDeportivas implements OnInit {
     this.router.navigate(['/administrador/actividades', this.categoria, actividad.id, 'grupos']);
   }
 
-  eliminar(actividad: Actividad): void {
+  volver(): void {
+    void this.router.navigate(['/administrador', 'administrar-actividades']);
+  }
+
+  pedirConfirmacionEliminar(actividad: Actividad): void {
+    this.actividadPorEliminar.set(actividad);
+    this.mostrarConfirmarEliminar.set(true);
+  }
+
+  cerrarConfirmarEliminar(): void {
+    this.mostrarConfirmarEliminar.set(false);
+    this.actividadPorEliminar.set(null);
+  }
+
+  confirmarEliminar(): void {
+    const actividad = this.actividadPorEliminar();
+    if (!actividad) return;
+
     this.datos.eliminarActividad(actividad.id).subscribe({
       next: () => {
+        this.cerrarConfirmarEliminar();
         this.mensajeExito.set('Actividad eliminada correctamente.');
         this.mostrarExito.set(true);
         this.cargarActividades();
       },
-      error: (error) => this.mostrarError(error),
+      error: (error) => {
+        this.cerrarConfirmarEliminar();
+        this.mostrarError(error);
+      },
     });
   }
 
@@ -199,6 +222,8 @@ export class ActividadesDeportivas implements OnInit {
   alPresionarEscape(): void {
     if (this.mostrarExito()) {
       this.cerrarExito();
+    } else if (this.mostrarConfirmarEliminar()) {
+      this.cerrarConfirmarEliminar();
     } else if (this.mostrarModalCrear() || this.mostrarModalEditar()) {
       this.cerrarModal();
     }

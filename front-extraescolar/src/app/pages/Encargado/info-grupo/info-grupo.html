@@ -79,7 +79,7 @@
       <header class="lista-cabecera">
         <div>
           <h2>Estudiantes</h2>
-          <p>{{ estudiantesFiltrados.length }} de {{ estudiantes.length }} inscritos</p>
+          <p>{{ estudiantesFiltrados().length }} de {{ estudiantes.length }} inscritos</p>
         </div>
         <div class="busqueda-input">
           <span class="lupa" aria-hidden="true">
@@ -89,8 +89,11 @@
             </svg>
           </span>
           <label class="ui-sr-only" for="busqueda-estudiantes">Buscar estudiante</label>
-          <input id="busqueda-estudiantes" class="ui-input" type="search" [(ngModel)]="busqueda"
-            placeholder="Nombre, control o carrera">
+          <input id="busqueda-estudiantes" class="ui-input" type="search" [value]="busqueda()"
+            (input)="onBuscar($any($event.target).value)" placeholder="Nombre, control o carrera">
+          @if (busqueda()) {
+            <button class="ui-btn ui-btn--ghost limpiar-busqueda" type="button" (click)="limpiarBusqueda()">Limpiar</button>
+          }
         </div>
       </header>
 
@@ -105,7 +108,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (e of estudiantesFiltrados; track e.numeroControl; let i = $index) {
+            @for (e of estudiantesFiltrados(); track e.numeroControl; let i = $index) {
               <tr>
                 <td data-label="#"> {{ i + 1 }}</td>
                 <td data-label="Nombre" class="nombre">{{ e.nombre }}</td>
@@ -117,7 +120,7 @@
         </table>
       </div>
 
-      @if (estudiantesFiltrados.length === 0) {
+      @if (estudiantesFiltrados().length === 0) {
         <p class="sin-resultados">No hay estudiantes que coincidan con la búsqueda.</p>
       }
 

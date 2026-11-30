@@ -158,6 +158,10 @@ export class DatosService {
     return this.api.patch(`grupos/${id}`, grupo);
   }
 
+  guardarRequisitosGrupo(id: number, requisitos: string): Observable<unknown> {
+    return this.api.patch(`grupos/${id}/requisitos`, { requisitos });
+  }
+
   eliminarGrupo(id: number): Observable<unknown> {
     return this.api.delete(`grupos/${id}`);
   }
@@ -194,7 +198,11 @@ export class DatosService {
     const horas = horariosGrupo.map((horario) => horario.horaInicio).sort();
     const encargado = usuarios.find((usuario) => usuario.idUsuario === grupo.idUsuario);
     const actividad = actividades.find((item) => item.idActividad === grupo.idActividad);
-    const requisitosGrupo = relación
+    const requisitosPropios = (grupo.requisitos ?? '')
+      .split(/[\n,]+/)
+      .map((requisito) => requisito.trim())
+      .filter((requisito) => Boolean(requisito));
+    const requisitosActividad = relación
       .filter((item) => item.idActividad === grupo.idActividad)
       .map((item) => requisitos.find((req) => req.idRequisito === item.idRequisito)?.descripcion)
       .filter((item): item is string => Boolean(item));
@@ -214,7 +222,7 @@ export class DatosService {
       cupoMaximo: grupo.cupoMaximo,
       genero: grupo.genero,
       lugar: 'Por asignar',
-      requisitos: requisitosGrupo,
+      requisitos: requisitosPropios.length ? requisitosPropios : requisitosActividad,
       idActividad: grupo.idActividad,
       idUsuario: grupo.idUsuario,
       actividad: actividad?.nombre ?? '',

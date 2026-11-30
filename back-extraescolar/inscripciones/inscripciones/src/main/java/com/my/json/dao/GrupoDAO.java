@@ -18,6 +18,17 @@ import java.util.List;
 
 public class GrupoDAO {
 
+    private static boolean columnaRequisitosPreparada = false;
+
+    private synchronized void asegurarColumnaRequisitos() throws SQLException {
+        if (columnaRequisitosPreparada) return;
+        try (Connection con = ConexionDB.getConexion();
+             Statement st = con.createStatement()) {
+            st.executeUpdate("ALTER TABLE grupos ADD COLUMN IF NOT EXISTS requisitos TEXT");
+            columnaRequisitosPreparada = true;
+        }
+    }
+
     private Grupo mapear(ResultSet rs) throws SQLException {
         Grupo g = new Grupo();
         g.setIdGrupo(rs.getInt("id_grupo"));
@@ -27,7 +38,8 @@ public class GrupoDAO {
         g.setCupoMinimo(rs.getInt("cupo_minimo"));
         g.setGenero(rs.getString("genero"));
         g.setIdActividad(rs.getInt("id_actividad"));
-        g.setIdUsuario(rs.getInt("id_usuario"));
+        g.setIdUsuario(Sql.entero(rs, "id_usuario"));
+        g.setRequisitos(rs.getString("requisitos"));
         return g;
     }
 
@@ -43,6 +55,7 @@ public class GrupoDAO {
     }
 
     public List<Grupo> listar() throws SQLException {
+        asegurarColumnaRequisitos();
         List<Grupo> lista = new ArrayList<>();
         try (Connection con = ConexionDB.getConexion();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM grupos ORDER BY id_grupo");
@@ -68,6 +81,7 @@ public class GrupoDAO {
     }
 
     private List<Grupo> listar(String sql, Preparador ps) throws SQLException {
+        asegurarColumnaRequisitos();
         List<Grupo> lista = new ArrayList<>();
         try (Connection con = ConexionDB.getConexion();
              PreparedStatement statement = con.prepareStatement(sql)) {
@@ -85,6 +99,7 @@ public class GrupoDAO {
     }
 
     public Grupo buscarPorId(int id) throws SQLException {
+        asegurarColumnaRequisitos();
         try (Connection con = ConexionDB.getConexion();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM grupos WHERE id_grupo = ?")) {
             ps.setInt(1, id);
@@ -93,6 +108,7 @@ public class GrupoDAO {
     }
 
     public Grupo crear(Grupo g) throws SQLException {
+        asegurarColumnaRequisitos();
         String sql = "INSERT INTO grupos (clave, periodo, cupo_maximo, cupo_minimo, genero, id_actividad, id_usuario) "
                 + "VALUES (?,?,?,?,?,?,?) RETURNING *";
         try (Connection con = ConexionDB.getConexion();
@@ -122,6 +138,27 @@ public class GrupoDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
             int n = bind(ps, g);
             ps.setInt(n + 1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean quitarEncargado(int id) throws SQLException {
+        String sql = "UPDATE grupos SET id_usuario=NULL WHERE id_grupo = ?";
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean guardarRequisitos(int id, String requisitos) throws SQLException {
+        asegurarColumnaRequisitos();
+        String sql = "UPDATE grupos SET requisitos=? WHERE id_grupo = ?";
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            String valor = requisitos == null || requisitos.isBlank() ? null : requisitos.trim();
+            ps.setString(1, valor);
+            ps.setInt(2, id);
             return ps.executeUpdate() > 0;
         }
     }

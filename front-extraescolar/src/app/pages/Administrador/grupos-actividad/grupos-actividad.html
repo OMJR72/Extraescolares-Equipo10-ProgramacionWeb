@@ -2,6 +2,13 @@
   <section class="page">
     <header class="page-header">
       <div>
+        <button class="ui-btn ui-btn--back" type="button" (click)="volver()" aria-label="Volver a las actividades">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Volver
+        </button>
         <p class="eyebrow">Grupos de {{ categoria() || 'actividades' }}</p>
         <h1>Grupos de {{ nombreActividad() }}</h1>
         <p class="subtitulo">Administra los grupos, horarios, cupos y encargados de la actividad.</p>
@@ -365,7 +372,9 @@
 
           <label class="campo" for="requisitos">
             <span>Requisitos (opcional)</span>
-            <textarea id="requisitos" class="ui-input textarea" rows="4" formControlName="requisitos"></textarea>
+            <textarea id="requisitos" class="ui-input textarea" rows="4" formControlName="requisitos"
+              placeholder="Ej. Constancia de inscripción, uniforme,estar al corriente"></textarea>
+            <span class="ayuda">Separa cada requisito con una coma o salto de línea.</span>
           </label>
 
           <div class="acciones-modal">

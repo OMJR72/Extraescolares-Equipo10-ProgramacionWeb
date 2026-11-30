@@ -1,6 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
@@ -33,7 +32,7 @@ interface Estudiante {
 }
 
 @Component({
-  imports: [FormsModule, EncargadoLayoutComponent],
+  imports: [EncargadoLayoutComponent],
   selector: 'app-info-grupo',
   styleUrl: './info-grupo.css',
   templateUrl: './info-grupo.html',
@@ -45,7 +44,17 @@ export class InfoGrupo {
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
 
-  busqueda = '';
+  readonly busqueda = signal('');
+
+  readonly estudiantesFiltrados = computed(() => {
+    const termino = this.normalizar(this.busqueda().trim());
+    if (!termino) return this.estudiantes;
+    return this.estudiantes.filter((estudiante) =>
+      [estudiante.nombre, estudiante.numeroControl, estudiante.carrera].some((valor) =>
+        this.normalizar(valor).includes(termino)
+      )
+    );
+  });
 
   grupo: Grupo = {
     nombre: '',
@@ -66,16 +75,16 @@ export class InfoGrupo {
     });
   }
 
-  get estudiantesFiltrados(): Estudiante[] {
-    const termino = this.busqueda.trim().toLowerCase();
-    if (!termino) {
-      return this.estudiantes;
-    }
-    return this.estudiantes.filter((estudiante) =>
-      [estudiante.nombre, estudiante.numeroControl, estudiante.carrera].some((valor) =>
-        valor.toLowerCase().includes(termino)
-      )
-    );
+  onBuscar(texto: string): void {
+    this.busqueda.set(texto);
+  }
+
+  limpiarBusqueda(): void {
+    this.busqueda.set('');
+  }
+
+  private normalizar(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
   regresar(): void {

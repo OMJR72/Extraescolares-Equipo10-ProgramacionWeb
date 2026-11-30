@@ -17,6 +17,7 @@ public class Grupo {
     private String genero;
     private Integer idActividad;
     private Integer idUsuario;
+    private String requisitos;
 
     public Grupo() {}
 
@@ -36,4 +37,6 @@ public class Grupo {
     public void setIdActividad(Integer idActividad) { this.idActividad = idActividad; }
     public Integer getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
+    public String getRequisitos() { return requisitos; }
+    public void setRequisitos(String requisitos) { this.requisitos = requisitos; }
 }

@@ -47,6 +47,7 @@ export interface GrupoApi {
   genero: string;
   idActividad: number;
   idUsuario: number | null;
+  requisitos?: string | null;
 }
 
 export interface HorarioApi {

@@ -2,6 +2,13 @@
   <section class="page">
     <header class="page-header">
       <div>
+        <button class="ui-btn ui-btn--back" type="button" (click)="volver()" aria-label="Volver a las categorías">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Volver
+        </button>
         <p class="eyebrow">Administración de actividades</p>
         <h1>{{ titulo }}</h1>
         <p class="subtitulo">Consulta, crea y organiza las actividades de esta categoría.</p>
@@ -123,7 +130,7 @@
                 <td data-label="Eliminar">
                   <div class="acciones">
                     <button class="icono-accion icono-accion--eliminar" type="button" title="Eliminar actividad"
-                      [attr.aria-label]="'Eliminar ' + actividad.nombre" (click)="eliminar(actividad)">
+                      [attr.aria-label]="'Eliminar ' + actividad.nombre" (click)="pedirConfirmacionEliminar(actividad)">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8"
                           stroke-linecap="round" stroke-linejoin="round" />
@@ -238,6 +245,26 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  }
+
+  @if (actividadPorEliminar(); as actividad) {
+    <div class="overlay">
+      <div class="exito" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar">
+        <div class="check check--peligro" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M12 10v5M12 17.5h.01" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" />
+          </svg>
+        </div>
+        <h2 id="titulo-confirmar">¿Eliminar actividad?</h2>
+        <p>Se eliminará <strong>{{ actividad.nombre }}</strong>. Esta acción no se puede deshacer.</p>
+        <div class="acciones-modal">
+          <button class="ui-btn ui-btn--secondary" type="button" (click)="cerrarConfirmarEliminar()">Cancelar</button>
+          <button class="ui-btn ui-btn--danger" type="button" (click)="confirmarEliminar()">Eliminar</button>
+        </div>
       </div>
     </div>
   }

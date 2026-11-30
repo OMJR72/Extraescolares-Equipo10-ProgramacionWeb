@@ -47,7 +47,7 @@ export class ListaPaginada {
   }
 
   filtrados = computed(() => {
-    const texto = this.busqueda().trim().toLowerCase();
+    const texto = this.normalizar(this.busqueda().trim());
     const lista = this.origen();
     if (!texto) return lista;
     const campo = this.campo();
@@ -56,9 +56,13 @@ export class ListaPaginada {
         campo === 'todos'
           ? [p.nombre, p.numeroControl, p.telefono, p.email, p.carrera ?? '']
           : [String(p[campo] ?? '')];
-      return valores.some((v) => v.toLowerCase().includes(texto));
+      return valores.some((v) => this.normalizar(v).includes(texto));
     });
   });
+
+  private normalizar(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
 
   totalPaginas = computed(() => Math.max(1, Math.ceil(this.filtrados().length / this.tamanoPagina)));
   paginaActual = computed(() => Math.min(this.pagina(), this.totalPaginas()));

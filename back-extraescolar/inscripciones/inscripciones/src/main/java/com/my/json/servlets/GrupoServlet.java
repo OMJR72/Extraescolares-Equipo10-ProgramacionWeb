@@ -5,6 +5,7 @@
 package com.my.json.servlets;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.my.json.constantes.Constantes;
 import com.my.json.dao.GrupoDAO;
 import com.my.json.modelos.Grupo;
@@ -112,16 +113,41 @@ public class GrupoServlet extends HttpServlet {
         if (!puedeGestionar(req, resp)) return;
         try {
             String[] ids = Http.ids(req);
+            if (ids.length == 2 && "requisitos".equalsIgnoreCase(ids[1])) {
+                guardarRequisitos(req, resp, Integer.parseInt(ids[0]));
+                return;
+            }
             if (ids.length != 1) { Http.error(resp, 400, "Falta el id en la URL"); return; }
-            Grupo actual = grupoAccesible(req, resp, Integer.parseInt(ids[0]));
+            int id = Integer.parseInt(ids[0]);
+            Grupo actual = grupoAccesible(req, resp, id);
             if (actual == null) return;
-            Grupo obj = Http.MAPPER.readValue(req.getReader(), Grupo.class);
+            JsonNode nodo = Http.MAPPER.readTree(req.getReader());
+            Grupo obj = Http.MAPPER.treeToValue(nodo, Grupo.class);
             if (!validarPeriodo(obj, resp)) return;
             if (!validarResponsable(obj, req, resp)) return;
-            if (dao.actualizarParcial(Integer.parseInt(ids[0]), obj)) Http.mensaje(resp, "Actualizado parcialmente");
+            boolean quitarEncargado = nodo.has("idUsuario") && nodo.get("idUsuario").isNull();
+            if (quitarEncargado) {
+                if (dao.quitarEncargado(id)) Http.mensaje(resp, "Encargado retirado del grupo");
+                else Http.error(resp, 404, "No encontrado");
+                return;
+            }
+            if (dao.actualizarParcial(id, obj)) Http.mensaje(resp, "Actualizado parcialmente");
             else Http.error(resp, 404, "No encontrado");
         } catch (NumberFormatException | JsonProcessingException e) {
             Http.error(resp, 400, "Id o JSON inválido");
+        } catch (SQLException e) {
+            Http.errorSql(this, resp, e);
+        }
+    }
+
+    private void guardarRequisitos(HttpServletRequest req, HttpServletResponse resp, int idGrupo) throws IOException {
+        try {
+            if (grupoAccesible(req, resp, idGrupo) == null) return;
+            Grupo obj = Http.MAPPER.readValue(req.getReader(), Grupo.class);
+            if (dao.guardarRequisitos(idGrupo, obj.getRequisitos())) Http.mensaje(resp, "Requisitos guardados");
+            else Http.error(resp, 404, "No encontrado");
+        } catch (JsonProcessingException e) {
+            Http.error(resp, 400, "JSON de entrada inválido");
         } catch (SQLException e) {
             Http.errorSql(this, resp, e);
         }

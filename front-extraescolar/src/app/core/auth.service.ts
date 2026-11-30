@@ -72,7 +72,10 @@ export class AuthService {
   }
 
   cambiarContrasena(actual: string, nueva: string): Observable<MensajeApi> {
-    const email = this.usuario()?.email ?? '';
+    const email = this.usuario()?.email;
+    if (!email) {
+      return throwError(() => new Error('No hay correo en la sesión. Cierra sesión y vuelve a entrar.'));
+    }
     return this.api.post<MensajeApi>('auth/cambiar-contrasena', {
       email,
       contrasenaActual: actual,
@@ -82,7 +85,7 @@ export class AuthService {
 
   subirFoto(foto: string): Observable<MensajeApi> {
     const idUsuario = this.usuario()?.idUsuario ?? idUsuarioSesion();
-    if (!idUsuario) throw new Error('No hay sesión activa');
+    if (!idUsuario) return throwError(() => new Error('No hay sesión activa.'));
     return this.api.post<MensajeApi>('auth/foto', { idUsuario, foto }).pipe(
       tap(() => {
         const usuario = this.usuario();

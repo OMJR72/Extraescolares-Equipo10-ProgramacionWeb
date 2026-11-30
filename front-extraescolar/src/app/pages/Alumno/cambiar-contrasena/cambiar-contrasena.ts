@@ -23,6 +23,7 @@ export class CambiarContrasena {
   guardando = false;
 
   guardar(): void {
+    if (this.guardando) return;
     this.mensaje = '';
     this.error = '';
 
