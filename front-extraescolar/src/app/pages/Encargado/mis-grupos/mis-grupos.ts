@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
@@ -18,7 +17,7 @@ interface Grupo {
 }
 
 @Component({
-  imports: [FormsModule, EncargadoLayoutComponent],
+  imports: [EncargadoLayoutComponent],
   selector: 'app-mis-grupos',
   styleUrl: './mis-grupos.css',
   templateUrl: './mis-grupos.html',
@@ -30,49 +29,54 @@ export class MisGrupos {
   private readonly api = inject(ApiService);
   private readonly tamanoPagina = 10;
 
-  busqueda = '';
+  readonly busqueda = signal('');
+  readonly grupos = signal<Grupo[]>([]);
+  readonly paginaActual = signal(1);
+  readonly cargando = signal(true);
+  readonly error = signal('');
 
-  grupos: Grupo[] = [];
-  paginas: number[] = [];
-  paginaActual = 1;
-  cargando = true;
-  error = '';
+  readonly gruposFiltrados = computed(() => {
+    const termino = this.busqueda().trim().toLowerCase();
+    const lista = this.grupos();
+    if (!termino) {
+      return lista;
+    }
+    return lista.filter((grupo) =>
+      [grupo.actividad, grupo.periodo, grupo.grupo, grupo.horario, grupo.aula].some((valor) =>
+        valor.toLowerCase().includes(termino)
+      )
+    );
+  });
+
+  readonly paginas = computed(() => {
+    const total = Math.ceil(this.gruposFiltrados().length / this.tamanoPagina);
+    return Array.from({ length: total }, (_, indice) => indice + 1);
+  });
+
+  readonly gruposPaginados = computed(() => {
+    const inicio = (this.paginaActual() - 1) * this.tamanoPagina;
+    return this.gruposFiltrados().slice(inicio, inicio + this.tamanoPagina);
+  });
 
   constructor() {
     this.cargarGrupos();
   }
 
-  get gruposFiltrados(): Grupo[] {
-    const termino = this.busqueda.trim().toLowerCase();
-    if (!termino) {
-      return this.grupos;
-    }
-    return this.grupos.filter((grupo) =>
-      [grupo.actividad, grupo.periodo, grupo.grupo, grupo.horario, grupo.aula].some((valor) =>
-        valor.toLowerCase().includes(termino)
-      )
-    );
-  }
-
-  get gruposPaginados(): Grupo[] {
-    const inicio = (this.paginaActual - 1) * this.tamanoPagina;
-    return this.gruposFiltrados.slice(inicio, inicio + this.tamanoPagina);
-  }
-
-  alBuscar(): void {
-    this.paginaActual = 1;
+  alBuscar(texto: string): void {
+    this.busqueda.set(texto);
+    this.paginaActual.set(1);
   }
 
   limpiarBusqueda(): void {
-    this.busqueda = '';
-    this.paginaActual = 1;
+    this.busqueda.set('');
+    this.paginaActual.set(1);
   }
 
   irAPagina(pagina: number): void {
-    if (pagina < 1 || pagina > Math.max(this.paginas.length, 1)) {
+    if (pagina < 1 || pagina > Math.max(this.paginas().length, 1)) {
       return;
     }
-    this.paginaActual = pagina;
+    this.paginaActual.set(pagina);
   }
 
   verInfo(grupo: Grupo): void {
@@ -84,31 +88,32 @@ export class MisGrupos {
   }
 
   private cargarGrupos(): void {
-    this.cargando = true;
-    this.error = '';
+    this.cargando.set(true);
+    this.error.set('');
 
     forkJoin([this.auth.perfil('encargado'), this.datos.grupos()])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, grupos]) => {
-          this.grupos = this.gruposDelEncargado(usuario, grupos).map((vista) => ({
-            id: vista.id,
-            actividad: vista.actividad,
-            periodo: vista.periodo,
-            grupo: vista.clave,
-            horario: this.formatearHorario(vista),
-            aula: 'Por asignar',
-          }));
-          this.actualizarPaginas();
-          if (this.paginaActual > Math.max(this.paginas.length, 1)) {
-            this.paginaActual = Math.max(this.paginas.length, 1);
+          this.grupos.set(
+            this.gruposDelEncargado(usuario, grupos).map((vista) => ({
+              id: vista.id,
+              actividad: vista.actividad,
+              periodo: vista.periodo,
+              grupo: vista.clave,
+              horario: this.formatearHorario(vista),
+              aula: 'Por asignar',
+            }))
+          );
+          const ultima = Math.max(this.paginas().length, 1);
+          if (this.paginaActual() > ultima) {
+            this.paginaActual.set(ultima);
           }
         },
         error: (error: unknown) => {
-          this.grupos = [];
-          this.paginas = [];
-          this.paginaActual = 1;
-          this.error = this.api.mensaje(error);
+          this.grupos.set([]);
+          this.paginaActual.set(1);
+          this.error.set(this.api.mensaje(error));
         },
       });
   }
@@ -124,10 +129,5 @@ export class MisGrupos {
         ? `${grupo.horaInicio}-${grupo.horaFin}`
         : grupo.horaInicio || grupo.horaFin || '';
     return [dias, horas].filter(Boolean).join(' ');
-  }
-
-  private actualizarPaginas(): void {
-    const total = Math.ceil(this.grupos.length / this.tamanoPagina);
-    this.paginas = Array.from({ length: total }, (_, indice) => indice + 1);
   }
 }

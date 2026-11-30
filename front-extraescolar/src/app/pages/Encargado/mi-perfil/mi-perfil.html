@@ -12,8 +12,8 @@
       <section class="foto ui-card" aria-label="Foto de perfil">
         <h2>Mi foto</h2>
         <div class="foto-circulo">
-          @if (fotoUrl) {
-            <img [src]="fotoUrl" alt="Foto de perfil" />
+          @if (fotoUrl()) {
+            <img [src]="fotoUrl()" alt="Foto de perfil" />
           } @else {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2" />
@@ -33,13 +33,13 @@
           </svg>
           Cambiar foto
         </button>
-        @if (fotoDataUrl) {
-          <button class="ui-btn ui-btn--secondary" type="button" [disabled]="guardandoFoto" (click)="guardarFoto()">
-            {{ guardandoFoto ? 'Guardando...' : 'Guardar foto' }}
+        @if (fotoDataUrl()) {
+          <button class="ui-btn ui-btn--secondary" type="button" [disabled]="guardandoFoto()" (click)="guardarFoto()">
+            {{ guardandoFoto() ? 'Guardando...' : 'Guardar foto' }}
           </button>
         }
-        @if (mensajeFoto) {
-          <p class="ui-badge ui-badge--success" role="status">{{ mensajeFoto }}</p>
+        @if (mensajeFoto()) {
+          <p class="ui-badge ui-badge--success" role="status">{{ mensajeFoto() }}</p>
         }
         <a class="ui-btn ui-btn--ghost" routerLink="/encargado/editar-foto">Abrir editor de foto</a>
       </section>
@@ -48,13 +48,13 @@
         <header class="tarjeta-cabecera">
           <div>
             <h2>Datos personales</h2>
-            @if (error) {
-              <p class="error" role="alert">{{ error }}</p>
+            @if (error()) {
+              <p class="error" role="alert">{{ error() }}</p>
             } @else {
-              <p>{{ cargando ? 'Cargando datos del perfil...' : editando ? 'Modifica tus datos y guarda los cambios.' : 'Datos actuales de tu cuenta.' }}</p>
+              <p>{{ cargando() ? 'Cargando datos del perfil...' : editando() ? 'Modifica tus datos y guarda los cambios.' : 'Datos actuales de tu cuenta.' }}</p>
             }
           </div>
-          @if (guardado && !editando) {
+          @if (guardado() && !editando()) {
             <span class="ui-badge ui-badge--success">Cambios guardados</span>
           }
         </header>
@@ -104,7 +104,7 @@
           </div>
 
           <div class="acciones">
-            @if (editando) {
+            @if (editando()) {
               <button class="ui-btn ui-btn--primary" type="submit">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2"
