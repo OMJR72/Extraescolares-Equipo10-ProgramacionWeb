@@ -25,6 +25,11 @@
   height: 18px;
   flex: none;
 }
+.tarjeta-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
 .dato{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--color-border-soft)}
 .dato dt{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text-secondary);font-size:14px}
 .dato dd{margin:0;font-weight:700}

@@ -77,14 +77,20 @@
             </div>
           </dl>
 
-          <button class="ui-btn ui-btn--primary tarjeta-accion" type="button" (click)="verInfo(g)">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
-            </svg>
-            Ver información
-          </button>
-        </article>
+          <div class="tarjeta-acciones">
+            <button class="ui-btn ui-btn--primary tarjeta-accion" type="button" (click)="verInfo(g)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              Ver información
+            </button>
+
+            <a class="ui-btn ui-btn--secondary tarjeta-accion" [routerLink]="['/encargado/grupos', g.id, 'foro']">
+              Foro
+            </a>
+          </div>
+          </article>
       }
     </div>
 

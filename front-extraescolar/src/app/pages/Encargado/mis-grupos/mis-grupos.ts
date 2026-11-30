@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
@@ -6,6 +7,7 @@ import { AuthService } from '../../../core/auth.service';
 import { DatosService } from '../../../core/datos.service';
 import { GrupoVista, UsuarioApi } from '../../../core/models';
 import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
+
 
 interface Grupo {
   id: number;
@@ -17,10 +19,10 @@ interface Grupo {
 }
 
 @Component({
-  imports: [EncargadoLayoutComponent],
   selector: 'app-mis-grupos',
-  styleUrl: './mis-grupos.css',
+  imports: [EncargadoLayoutComponent, RouterLink],   // <-- agrega RouterLink
   templateUrl: './mis-grupos.html',
+  styleUrl: './mis-grupos.css',
 })
 export class MisGrupos {
   private readonly router = inject(Router);

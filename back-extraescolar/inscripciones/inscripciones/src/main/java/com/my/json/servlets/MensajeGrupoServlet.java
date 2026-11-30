@@ -38,7 +38,15 @@ public class MensajeGrupoServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
             String[] ids = Http.ids(req);
-            if (ids.length == 0) { Http.enviar(resp, 200, dao.listar()); return; }
+            if (ids.length == 0) {
+                String idGrupo = req.getParameter("idGrupo");
+                if (idGrupo != null && !idGrupo.isBlank()) {
+                    Http.enviar(resp, 200, dao.listarPorGrupo(Integer.parseInt(idGrupo)));
+                } else {
+                    Http.enviar(resp, 200, dao.listar());
+                }
+                return;
+            }
             if (ids.length != 1) { Http.error(resp, 400, "Id inválido"); return; }
             MensajeGrupo obj = dao.buscarPorId(Integer.parseInt(ids[0]));
             if (obj == null) Http.error(resp, 404, "No encontrado");

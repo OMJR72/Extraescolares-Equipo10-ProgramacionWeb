@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/auth.service';
 import { DatosService } from '../../../core/datos.service';
 import { GrupoVista, UsuarioApi } from '../../../core/models';
 import { EncargadoLayoutComponent } from '../../../components/Encargado/encargado-layout/encargado-layout';
+import { ActivatedRoute } from '@angular/router';
 
 interface Aviso {
   id: number;
@@ -26,6 +27,9 @@ export class Foro {
   private readonly auth = inject(AuthService);
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
+  readonly idGrupo = Number(this.route.snapshot.paramMap.get('idGrupo'));
+  grupoActual: GrupoVista | null = null;
 
   mostrarModal = false;
   mostrarExito = false;
@@ -82,14 +86,13 @@ export class Foro {
       return;
     }
 
-    const primerGrupo = this.grupos[0];
-    if (!this.encargado || !primerGrupo) {
-      this.error = 'No tienes grupos asignados para publicar avisos.';
+    if (!this.encargado || !this.grupoActual) {
+      this.error = 'No tienes acceso a este grupo.';
       return;
     }
 
     this.datos
-      .crearMensaje({ contenido, idUsuario: this.encargado.idUsuario, idGrupo: primerGrupo.id })
+      .crearMensaje({ contenido, idUsuario: this.encargado.idUsuario, idGrupo: this.grupoActual.id })
       .subscribe({
         next: () => {
           this.mostrarModal = false;
@@ -103,7 +106,6 @@ export class Foro {
         error: (error: unknown) => (this.error = this.api.mensaje(error)),
       });
   }
-
   cerrarExito(): void {
     this.mostrarExito = false;
   }
@@ -125,43 +127,51 @@ export class Foro {
   }
 
   private cargarAvisos(): void {
-    this.cargando = true;
-    this.error = '';
+  this.cargando = true;
+  this.error = '';
 
-    forkJoin([
-      this.auth.perfil('encargado'),
-      this.datos.grupos(),
-      this.datos.listarMensajes(),
-      this.datos.listarUsuarios(),
-    ])
-      .pipe(finalize(() => (this.cargando = false)))
-      .subscribe({
-        next: ([usuario, grupos, mensajes, usuarios]) => {
-          this.encargado = usuario;
-          this.grupos = grupos.filter((grupo) => grupo.idUsuario === usuario.idUsuario);
-          const idsGrupos = new Set(this.grupos.map((grupo) => grupo.id));
-          this.avisos = mensajes
-            .filter((mensaje) => idsGrupos.has(mensaje.idGrupo))
-            .sort(
-              (a, b) =>
-                new Date(b.fechaHora.replace(' ', 'T')).getTime() -
-                new Date(a.fechaHora.replace(' ', 'T')).getTime()
-            )
-            .map((mensaje) => ({
-              id: mensaje.idMensaje,
-              autor: this.nombreAutor(mensaje.idUsuario, usuarios),
-              mensaje: mensaje.contenido,
-              fechaHora: this.formatearFecha(mensaje.fechaHora),
-              imagenAdjunta: false,
-            }));
-        },
-        error: (error: unknown) => {
+  forkJoin([
+    this.auth.perfil('encargado'),
+    this.datos.grupos(),
+    this.datos.listarMensajes(),
+    this.datos.listarUsuarios(),
+  ])
+    .pipe(finalize(() => (this.cargando = false)))
+    .subscribe({
+      next: ([usuario, grupos, mensajes, usuarios]) => {
+        this.encargado = usuario;
+        this.grupos = grupos.filter((grupo) => grupo.idUsuario === usuario.idUsuario);
+        this.grupoActual = this.grupos.find((g) => g.id === this.idGrupo) ?? null;
+
+        if (!this.grupoActual) {
           this.avisos = [];
-          this.grupos = [];
-          this.encargado = null;
-          this.error = this.api.mensaje(error);
-        },
-      });
+          this.error = 'No tienes acceso a este grupo.';
+          return;
+        }
+
+        this.avisos = mensajes
+          .filter((mensaje) => mensaje.idGrupo === this.idGrupo)
+          .sort(
+            (a, b) =>
+              new Date(b.fechaHora.replace(' ', 'T')).getTime() -
+              new Date(a.fechaHora.replace(' ', 'T')).getTime()
+          )
+          .map((mensaje) => ({
+            id: mensaje.idMensaje,
+            autor: this.nombreAutor(mensaje.idUsuario, usuarios),
+            mensaje: mensaje.contenido,
+            fechaHora: this.formatearFecha(mensaje.fechaHora),
+            imagenAdjunta: false,
+          }));
+      },
+      error: (error: unknown) => {
+        this.avisos = [];
+        this.grupos = [];
+        this.grupoActual = null;
+        this.encargado = null;
+        this.error = this.api.mensaje(error);
+      },
+    });
   }
 
   private nombreAutor(idUsuario: number, usuarios: UsuarioApi[]): string {

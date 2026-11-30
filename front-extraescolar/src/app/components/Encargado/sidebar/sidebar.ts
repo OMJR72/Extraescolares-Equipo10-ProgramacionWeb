@@ -35,8 +35,7 @@ export class SidebarEncargadoComponent implements OnInit {
   readonly enlaces: Enlace[] = [
     { ruta: '/encargado/inicio', etiqueta: 'Inicio', icono: 'M3 11.2 12 3l9 8.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
     { ruta: '/encargado/mis-grupos', etiqueta: 'Mis grupos', icono: 'M4 5h16v14H4zM8 5V3h8v2M4 10h16M8 14h8' },
-    { ruta: '/encargado/mi-perfil', etiqueta: 'Mi perfil', icono: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
-    { ruta: '/encargado/foro', etiqueta: 'Foro', icono: 'M4 4h16v12H8l-4 4z' }
+    { ruta: '/encargado/mi-perfil', etiqueta: 'Mi perfil', icono: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' }
   ];
 
   constructor() {

@@ -221,10 +221,14 @@ export const routes: Routes = [
             .then(m => m.EditarFoto)
       },
       {
-        path: 'foro',
+        path: 'grupos/:idGrupo/foro',
         loadComponent: () =>
           import('./pages/Encargado/foro/foro')
             .then(m => m.Foro)
+      },
+      {
+        path: 'foro',
+        redirectTo: 'mis-grupos'
       },
       {
         path: 'recuperar-contrasena',

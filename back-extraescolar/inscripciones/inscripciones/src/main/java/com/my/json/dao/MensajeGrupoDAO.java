@@ -89,4 +89,17 @@ public class MensajeGrupoDAO {
             return ps.executeUpdate() > 0;
         }
     }
+    
+    public List<MensajeGrupo> listarPorGrupo(int idGrupo) throws SQLException {
+    List<MensajeGrupo> lista = new ArrayList<>();
+    try (Connection con = ConexionDB.getConexion();
+         PreparedStatement ps = con.prepareStatement(
+                 "SELECT * FROM mensajes_grupo WHERE id_grupo = ? ORDER BY id_mensaje")) {
+        ps.setInt(1, idGrupo);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) lista.add(mapear(rs));
+        }
+    }
+    return lista;
+}
 }
