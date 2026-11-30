@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
@@ -28,14 +28,14 @@ export class MiPerfil {
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
 
-  editando = false;
-  fotoUrl: string | null = null;
-  fotoDataUrl: string | null = null;
-  guardado = false;
-  error = '';
-  mensajeFoto = '';
-  cargando = true;
-  guardandoFoto = false;
+  readonly editando = signal(false);
+  readonly fotoUrl = signal<string | null>(null);
+  readonly fotoDataUrl = signal<string | null>(null);
+  readonly guardado = signal(false);
+  readonly error = signal('');
+  readonly mensajeFoto = signal('');
+  readonly cargando = signal(true);
+  readonly guardandoFoto = signal(false);
 
   private usuario: UsuarioApi | null = null;
   private carreras: CarreraApi[] = [];
@@ -52,7 +52,7 @@ export class MiPerfil {
     this.perfilForm.disable();
 
     forkJoin([this.auth.perfil('encargado'), this.datos.listarCarreras()])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, carreras]) => {
           this.usuario = usuario;
@@ -64,23 +64,23 @@ export class MiPerfil {
             correoAdicional: usuario.email ?? '',
             departamento: this.nombreCarrera(usuario.idCarrera, carreras),
           });
-          this.fotoUrl = usuario.foto ?? null;
+          this.fotoUrl.set(usuario.foto ?? null);
         },
-        error: (error: unknown) => (this.error = this.api.mensaje(error)),
+        error: (error: unknown) => this.error.set(this.api.mensaje(error)),
       });
   }
 
   activarEdicion(): void {
-    this.editando = true;
-    this.guardado = false;
-    this.error = '';
+    this.editando.set(true);
+    this.guardado.set(false);
+    this.error.set('');
     this.perfilForm.enable();
   }
 
   cancelarEdicion(): void {
-    this.editando = false;
-    this.guardado = false;
-    this.error = '';
+    this.editando.set(false);
+    this.guardado.set(false);
+    this.error.set('');
     this.perfilForm.disable();
   }
 
@@ -91,13 +91,13 @@ export class MiPerfil {
     }
 
     if (!this.usuario) {
-      this.error = 'No hay una sesión activa para actualizar el perfil.';
+      this.error.set('No hay una sesión activa para actualizar el perfil.');
       return;
     }
 
     const datos = this.perfilForm.getRawValue();
     const idCarrera = this.idCarrera(datos.departamento);
-    this.error = '';
+    this.error.set('');
     this.api
       .patch(`usuarios/${this.usuario.idUsuario}`, {
         telefono: datos.telefono,
@@ -118,11 +118,11 @@ export class MiPerfil {
                 }
               : usuario
           );
-          this.editando = false;
-          this.guardado = true;
+          this.editando.set(false);
+          this.guardado.set(true);
           this.perfilForm.disable();
         },
-        error: (error: unknown) => (this.error = this.api.mensaje(error)),
+        error: (error: unknown) => this.error.set(this.api.mensaje(error)),
       });
   }
 
@@ -132,25 +132,27 @@ export class MiPerfil {
 
     const lector = new FileReader();
     lector.onload = () => {
-      this.fotoDataUrl = lector.result as string;
-      this.fotoUrl = this.fotoDataUrl;
-      this.mensajeFoto = '';
-      this.error = '';
+      const resultado = lector.result as string;
+      this.fotoDataUrl.set(resultado);
+      this.fotoUrl.set(resultado);
+      this.mensajeFoto.set('');
+      this.error.set('');
     };
     lector.readAsDataURL(archivo);
   }
 
   guardarFoto(): void {
-    if (!this.fotoDataUrl || this.guardandoFoto) return;
+    const foto = this.fotoDataUrl();
+    if (!foto || this.guardandoFoto()) return;
 
-    this.guardandoFoto = true;
-    this.error = '';
+    this.guardandoFoto.set(true);
+    this.error.set('');
     this.auth
-      .subirFoto(this.fotoDataUrl)
-      .pipe(finalize(() => (this.guardandoFoto = false)))
+      .subirFoto(foto)
+      .pipe(finalize(() => this.guardandoFoto.set(false)))
       .subscribe({
-        next: (respuesta) => (this.mensajeFoto = respuesta.mensaje),
-        error: (error: unknown) => (this.error = this.api.mensaje(error)),
+        next: (respuesta) => this.mensajeFoto.set(respuesta.mensaje),
+        error: (error: unknown) => this.error.set(this.api.mensaje(error)),
       });
   }
 
