@@ -69,6 +69,7 @@ public class RolFilter implements Filter {
                 return true;
             }
             if (lectura) {
+                if (ruta.equals("/api/usuarios") || ruta.equals("/api/usuarios/")) return true;
                 return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO);
             }
             return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR);

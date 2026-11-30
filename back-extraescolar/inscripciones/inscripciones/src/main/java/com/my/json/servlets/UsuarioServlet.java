@@ -17,6 +17,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -42,11 +46,32 @@ public class UsuarioServlet extends HttpServlet {
         try {
             String[] ids = Http.ids(req);
             if (ids.length == 0) {
-                if (!Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO)) {
+                if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+                    Http.enviar(resp, 200, dao.listar());
+                    return;
+                }
+                if (!Sesion.tieneRol(req, Constantes.ROL_ALUMNO, Constantes.ROL_ENCARGADO)) {
                     Http.error(resp, 403, "No tienes permiso para listar usuarios");
                     return;
                 }
-                Http.enviar(resp, 200, dao.listar());
+                Integer idSesion = Sesion.idUsuario(req);
+                if (idSesion == null) {
+                    Http.error(resp, 403, "No tienes permiso para listar usuarios");
+                    return;
+                }
+                List<Object> respuesta = new ArrayList<>();
+                Usuario propio = dao.buscarPorId(idSesion);
+                if (propio != null) respuesta.add(propio);
+                for (Usuario encargado : dao.listarPorRol(Constantes.ROL_ENCARGADO)) {
+                    if (Objects.equals(encargado.getIdUsuario(), idSesion)) continue;
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("idUsuario", encargado.getIdUsuario());
+                    if (encargado.getNombre() != null) item.put("nombre", encargado.getNombre());
+                    if (encargado.getApellidoP() != null) item.put("apellidoP", encargado.getApellidoP());
+                    if (encargado.getApellidoM() != null) item.put("apellidoM", encargado.getApellidoM());
+                    respuesta.add(item);
+                }
+                Http.enviar(resp, 200, respuesta);
                 return;
             }
             if (ids.length == 1 && "encargados".equalsIgnoreCase(ids[0])) {

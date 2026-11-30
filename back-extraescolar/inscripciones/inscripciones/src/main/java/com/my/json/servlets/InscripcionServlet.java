@@ -45,17 +45,28 @@ public class InscripcionServlet extends HttpServlet {
             String[] ids = Http.ids(req);
             if (ids.length == 0) {
                 String idUsuarioParam = req.getParameter("idUsuario");
-                if (idUsuarioParam == null || idUsuarioParam.isBlank()) {
-                    if (!puedeVerTodas(req)) {
-                        Http.error(resp, 403, "No tienes permiso para listar inscripciones");
-                        return;
+                if (Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR)) {
+                    if (idUsuarioParam == null || idUsuarioParam.isBlank()) {
+                        Http.enviar(resp, 200, dao.listarTodas());
+                    } else {
+                        Http.enviar(resp, 200, dao.listarPorUsuario(Integer.parseInt(idUsuarioParam)));
                     }
-                    Http.enviar(resp, 200, dao.listar());
                     return;
                 }
-                int idUsuario = Integer.parseInt(idUsuarioParam);
-                if (!puedeVerUsuario(req, resp, idUsuario)) return;
-                Http.enviar(resp, 200, dao.listarVigentesPorUsuario(idUsuario));
+                Integer idSesion = Sesion.idUsuario(req);
+                if (idSesion == null) {
+                    Http.error(resp, 403, "No tienes permiso para listar inscripciones");
+                    return;
+                }
+                if (Sesion.puedeInscribirse(req)) {
+                    Http.enviar(resp, 200, dao.listarVigentesPorUsuario(idSesion));
+                    return;
+                }
+                if (Sesion.tieneRol(req, Constantes.ROL_ENCARGADO)) {
+                    Http.enviar(resp, 200, dao.listarVigentesPorResponsable(idSesion));
+                    return;
+                }
+                Http.error(resp, 403, "No tienes permiso para listar inscripciones");
                 return;
             }
             if (ids.length != 1) { Http.error(resp, 400, "Id inválido"); return; }
@@ -119,14 +130,6 @@ public class InscripcionServlet extends HttpServlet {
 
     private boolean puedeVerTodas(HttpServletRequest req) {
         return Sesion.tieneRol(req, Constantes.ROL_ADMINISTRADOR, Constantes.ROL_ENCARGADO);
-    }
-
-    private boolean puedeVerUsuario(HttpServletRequest req, HttpServletResponse resp, int idUsuario)
-            throws IOException {
-        if (puedeVerTodas(req)) return true;
-        if (Sesion.puedeInscribirse(req) && Objects.equals(Sesion.idUsuario(req), idUsuario)) return true;
-        Http.error(resp, 403, "Solo puedes ver tus propias inscripciones");
-        return false;
     }
 
     private boolean puedeVerInscripcion(HttpServletRequest req, HttpServletResponse resp, Inscripcion inscripcion)

@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.my.json.modelos;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  *
  * @author DELL
@@ -13,6 +16,7 @@ public class Usuario {
     private String apellidoP;
     private String apellidoM;
     private String email;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String telefono;
     private String emailInstitucional;

@@ -55,6 +55,45 @@ public class InscripcionDAO {
         return lista;
     }
 
+    public List<Inscripcion> listarTodas() throws SQLException {
+        List<Inscripcion> lista = new ArrayList<>();
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement("SELECT * FROM inscripciones ORDER BY id_inscripcion");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) lista.add(mapear(rs));
+        }
+        return lista;
+    }
+
+    public List<Inscripcion> listarPorUsuario(int idUsuario) throws SQLException {
+        List<Inscripcion> lista = new ArrayList<>();
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT * FROM inscripciones WHERE id_usuario = ? ORDER BY id_inscripcion")) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    public List<Inscripcion> listarVigentesPorResponsable(int idEncargado) throws SQLException {
+        List<Inscripcion> lista = new ArrayList<>();
+        String sql = "SELECT i.* FROM inscripciones i JOIN grupos g ON i.id_grupo = g.id_grupo "
+                + "WHERE g.id_usuario = ? AND i.estatus NOT IN (?, ?) ORDER BY i.id_inscripcion";
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idEncargado);
+            ps.setString(2, Constantes.ESTATUS_BAJA);
+            ps.setString(3, Constantes.ESTATUS_CANCELADA);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
     public List<Inscripcion> listarVigentesPorUsuario(int idUsuario) throws SQLException {
         List<Inscripcion> lista = new ArrayList<>();
         String sql = "SELECT * FROM inscripciones WHERE id_usuario = ? AND estatus NOT IN (?, ?) "
