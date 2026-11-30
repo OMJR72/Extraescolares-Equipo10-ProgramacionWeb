@@ -40,14 +40,20 @@ export class ApiService {
       .pipe(timeout(this.timeoutMs), catchError((error) => this.error(error)));
   }
 
-  mensaje(error: unknown): string {
+    mensaje(error: unknown): string {
     if (error instanceof TimeoutError) return 'El servidor tardó demasiado en responder. Inténtalo de nuevo.';
     const httpError = error as HttpErrorResponse;
-    const cuerpo = httpError?.error as { error?: string; mensaje?: string } | string | undefined;
-    if (typeof cuerpo === 'string') return cuerpo;
-    if (cuerpo?.error) return cuerpo.error;
-    if (cuerpo?.mensaje) return cuerpo.mensaje;
+    const cuerpo = httpError?.error as Record<string, unknown> | string | undefined;
+    if (typeof cuerpo === 'string' && cuerpo.trim()) return cuerpo;
+    if (cuerpo && typeof cuerpo === 'object') {
+      for (const clave of ['error', 'mensaje', 'message', 'detalle', 'detail']) {
+        const valor = cuerpo[clave];
+        if (typeof valor === 'string' && valor.trim()) return valor;
+      }
+    }
     if (httpError?.status === 0) return 'No fue posible conectar con el servidor.';
+    if (httpError?.status === 401) return 'Credenciales inválidas.';
+    if (httpError?.status === 403) return 'Esta cuenta no tiene acceso con el rol seleccionado.';
     return httpError?.message ?? 'Ocurrió un error inesperado.';
   }
 

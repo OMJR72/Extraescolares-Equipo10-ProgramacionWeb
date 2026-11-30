@@ -24,9 +24,13 @@ export class AuthService {
 
   readonly usuario = signal<UsuarioApi | null>(this.restaurar());
 
-  login(email: string, password: string): Observable<UsuarioApi> {
+  login(email: string, password: string, rol: RolFront): Observable<UsuarioApi> {
     return this.api
-      .post<UsuarioApi>('auth/login', { email, password })
+      .post<UsuarioApi>('auth/login', {
+        email,
+        password,
+        rol: AuthService.NOMBRE_ROL_FRONT[rol],
+      })
       .pipe(tap((usuario) => this.guardar(usuario)));
   }
 

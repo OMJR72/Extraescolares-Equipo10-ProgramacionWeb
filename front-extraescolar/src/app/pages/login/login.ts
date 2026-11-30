@@ -56,7 +56,7 @@ export class LoginComponent {
     }
     this.cargando = true;
     this.auth
-      .login(this.username.trim(), this.password)
+      .login(this.username.trim(), this.password, this.selectedRole)
       .pipe(finalize(() => (this.cargando = false)))
       .subscribe({
         next: () => {
