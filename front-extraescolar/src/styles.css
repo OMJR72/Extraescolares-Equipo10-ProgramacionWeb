@@ -138,6 +138,12 @@ button:disabled {
     transform var(--transition), box-shadow var(--transition);
 }
 
+.ui-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .ui-btn:active:not(:disabled) {
   transform: translateY(1px);
 }
