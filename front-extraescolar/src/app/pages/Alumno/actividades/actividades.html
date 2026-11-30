@@ -81,7 +81,7 @@
   </div>
 
   <div class="table-card ui-card">
-    <div class="table-scroll" *ngIf="!cargando">
+    <div class="table-scroll" *ngIf="!cargando()">
       <table>
         <thead>
           <tr>
@@ -139,7 +139,7 @@
       </table>
     </div>
 
-    <div class="skeleton-tabla" *ngIf="cargando" aria-hidden="true">
+    <div class="skeleton-tabla" *ngIf="cargando()" aria-hidden="true">
       <div class="fila-skeleton" *ngFor="let fila of [1, 2, 3, 4, 5]">
         <span class="ui-skeleton hueso nombre"></span>
         <span class="ui-skeleton hueso corto"></span>
@@ -150,7 +150,7 @@
       </div>
     </div>
 
-    <div class="empty ui-empty" *ngIf="!cargando && filteredActividades.length === 0">
+    <div class="empty ui-empty" *ngIf="!cargando() && filteredActividades.length === 0">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
         <path d="m16 16 4 4M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
@@ -160,7 +160,7 @@
       <button type="button" class="ui-btn ui-btn--secondary" (click)="limpiarFiltros()">Limpiar filtros</button>
     </div>
 
-    <nav class="ui-pagination" *ngIf="!cargando && filteredActividades.length > 0" aria-label="Paginación de actividades">
+    <nav class="ui-pagination" *ngIf="!cargando() && filteredActividades.length > 0" aria-label="Paginación de actividades">
       <button type="button" [disabled]="currentPage === 1" (click)="irAPagina(currentPage - 1)" aria-label="Página anterior">
         ‹ Anterior
       </button>
@@ -180,7 +180,7 @@
 </section>
 
 <div class="ui-toast-stack" aria-live="polite">
-  <div class="ui-toast" *ngFor="let aviso of toasts" [ngClass]="'ui-toast--' + aviso.tipo" role="status">
+  <div class="ui-toast" *ngFor="let aviso of toasts()" [ngClass]="'ui-toast--' + aviso.tipo" role="status">
     <span class="toast-icono" aria-hidden="true">
       <svg *ngIf="aviso.tipo === 'exito'" viewBox="0 0 24 24">
         <path d="m5 13 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -200,7 +200,7 @@
   </div>
 </div>
 
-<div *ngIf="actividadPendiente as pendiente" class="ui-modal-overlay" [class.cerrando]="modalCerrando"
+<div *ngIf="actividadPendiente() as pendiente" class="ui-modal-overlay" [class.cerrando]="modalCerrando()"
   (click)="cancelarCambio()">
   <div class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
     (click)="$event.stopPropagation()">
@@ -215,13 +215,13 @@
     <p>Si continúas, saldrás de <strong>{{ actividadInscrita?.actividad }}</strong> y te inscribirás en
       <strong>{{ pendiente.actividad }}</strong>.</p>
     <div class="ui-modal-acciones">
-      <button type="button" class="cancelar seguro" [disabled]="modalCerrando" (click)="cancelarCambio()">Cancelar</button>
-      <button type="button" class="confirmar" [disabled]="modalCerrando" (click)="confirmarCambio()">Salir e inscribirme</button>
+      <button type="button" class="cancelar seguro" [disabled]="modalCerrando()" (click)="cancelarCambio()">Cancelar</button>
+      <button type="button" class="confirmar" [disabled]="modalCerrando()" (click)="confirmarCambio()">Salir e inscribirme</button>
     </div>
   </div>
 </div>
 
-<div *ngIf="cancelacionPendiente as cancelada" class="ui-modal-overlay" [class.cerrando]="modalCerrando"
+<div *ngIf="cancelacionPendiente() as cancelada" class="ui-modal-overlay" [class.cerrando]="modalCerrando()"
   (click)="cancelarCancelacion()">
   <div class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-titulo"
     (click)="$event.stopPropagation()">
@@ -234,10 +234,10 @@
     <h2 id="modal-cancelar-titulo">¿Cancelar tu inscripción?</h2>
     <p>Dejarás de participar en <strong>{{ cancelada.actividad }}</strong>. Podrás inscribirte de nuevo si quedan cupos.</p>
     <div class="ui-modal-acciones">
-      <button type="button" class="cancelar seguro" [disabled]="modalCerrando" (click)="cancelarCancelacion()">
+      <button type="button" class="cancelar seguro" [disabled]="modalCerrando()" (click)="cancelarCancelacion()">
         Mantener inscripción
       </button>
-      <button type="button" class="confirmar confirmar--danger" [disabled]="modalCerrando"
+      <button type="button" class="confirmar confirmar--danger" [disabled]="modalCerrando()"
         (click)="confirmarCancelacion()">Cancelar inscripción</button>
     </div>
   </div>

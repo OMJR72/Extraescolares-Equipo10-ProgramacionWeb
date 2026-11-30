@@ -2,17 +2,17 @@
   <header class="page-header">
     <h1>Mi perfil</h1>
     <p>Consulta y actualiza tus datos personales.</p>
-    <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
+    <p *ngIf="errorCarga()" class="ui-badge ui-badge--error" role="alert">{{ errorCarga() }}</p>
   </header>
 
-  <div class="perfil-card ui-card" [attr.aria-busy]="cargando">
+  <div class="perfil-card ui-card" [attr.aria-busy]="cargando()">
     <div class="portada"></div>
 
     <div class="foto">
       <div class="avatar" aria-hidden="true">{{ iniciales }}</div>
       <span class="ui-badge ui-badge--info">Estudiante</span>
-      <h2>{{ perfil.nombre }}</h2>
-      <p>{{ perfil.carrera }}</p>
+      <h2>{{ perfil().nombre }}</h2>
+      <p>{{ perfil().carrera }}</p>
     </div>
 
     <dl class="datos">

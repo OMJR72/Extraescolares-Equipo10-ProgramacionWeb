@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
@@ -37,12 +37,14 @@ export class InicioAlumnoComponent {
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
 
-  cargando = true;
-  bannerEtiqueta = 'Sin inscripción';
-  bannerTitulo = 'Comienza tu participación';
-  bannerTexto = 'Inscríbete en una actividad para consultar tu grupo, tus créditos y tus horarios.';
+  readonly cargando = signal(true);
+  readonly bannerEtiqueta = signal('Sin inscripción');
+  readonly bannerTitulo = signal('Comienza tu participación');
+  readonly bannerTexto = signal('Inscríbete en una actividad para consultar tu grupo, tus créditos y tus horarios.');
 
-  tarjetas: TarjetaResumen[] = this.tarjetasSinInscripcion('Inscríbete en una actividad para ver tu información.');
+  readonly tarjetas = signal<TarjetaResumen[]>(
+    this.tarjetasSinInscripcion('Inscríbete en una actividad para ver tu información.')
+  );
 
   readonly guias: Guia[] = [
     {
@@ -67,7 +69,7 @@ export class InicioAlumnoComponent {
   }
 
   private cargar(): void {
-    this.cargando = true;
+    this.cargando.set(true);
 
     forkJoin([
       this.auth.perfil('alumno'),
@@ -76,7 +78,7 @@ export class InicioAlumnoComponent {
       this.datos.listarInscripciones(),
       this.datos.listarHorarios(),
     ])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, actividades, grupos, inscripciones, horarios]) => {
           const inscripcion = inscripciones.find(
@@ -84,7 +86,7 @@ export class InicioAlumnoComponent {
           );
 
           if (!inscripcion) {
-            this.tarjetas = this.tarjetasSinInscripcion('Aún no tienes una inscripción activa este semestre.');
+            this.tarjetas.set(this.tarjetasSinInscripcion('Aún no tienes una inscripción activa este semestre.'));
             return;
           }
 
@@ -93,10 +95,10 @@ export class InicioAlumnoComponent {
           const horariosGrupo = horarios.filter((item) => item.idGrupo === inscripcion.idGrupo);
           const proximo = this.proximoHorario(horariosGrupo);
 
-          this.bannerEtiqueta = 'Inscripción activa';
-          this.bannerTitulo = 'Estás listo para participar';
-          this.bannerTexto = 'Consulta tus actividades, revisa tu grupo y mantente al pendiente del foro.';
-          this.tarjetas = [
+          this.bannerEtiqueta.set('Inscripción activa');
+          this.bannerTitulo.set('Estás listo para participar');
+          this.bannerTexto.set('Consulta tus actividades, revisa tu grupo y mantente al pendiente del foro.');
+          this.tarjetas.set([
             {
               etiqueta: 'Actividad inscrita',
               valor: actividad?.nombre ?? 'Sin inscripción',
@@ -120,10 +122,10 @@ export class InicioAlumnoComponent {
               ruta: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
               tono: 'warning'
             }
-          ];
+          ]);
         },
         error: (error) => {
-          this.tarjetas = this.tarjetasSinInscripcion(this.api.mensaje(error));
+          this.tarjetas.set(this.tarjetasSinInscripcion(this.api.mensaje(error)));
         },
       });
   }

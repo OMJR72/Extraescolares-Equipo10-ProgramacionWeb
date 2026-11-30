@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
@@ -30,43 +30,44 @@ export class MiGrupo {
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
 
-  grupo: GrupoInfo = {
+  readonly grupo = signal<GrupoInfo>({
     actividad: 'Sin inscripción',
     encargado: '—',
     grupo: '—',
     aula: 'Por asignar',
     horario: '—',
     cupo: '0/0 estudiantes'
-  };
+  });
 
-  mensaje = '';
-  errorCarga = '';
-  inscrito = false;
-  cargando = true;
-  descargando = false;
+  readonly mensaje = signal('');
+  readonly errorCarga = signal('');
+  readonly inscrito = signal(false);
+  readonly cargando = signal(true);
+  readonly descargando = signal(false);
 
   constructor() {
     this.cargar();
   }
 
   get detalles(): { etiqueta: string; valor: string; ruta: string }[] {
+    const grupo = this.grupo();
     return [
-      { etiqueta: 'Encargado', valor: this.grupo.encargado, ruta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
-      { etiqueta: 'Grupo', valor: this.grupo.grupo, ruta: 'M4 6h16v13H4zM8 6V4h8v2M4 11h16' },
-      { etiqueta: 'Aula', valor: this.grupo.aula, ruta: 'M3 21h18M5 21V7l7-4 7 4v14M10 21v-6h4v6' },
-      { etiqueta: 'Horario', valor: this.grupo.horario, ruta: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2' },
-      { etiqueta: 'Cupo', valor: this.grupo.cupo, ruta: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9' }
+      { etiqueta: 'Encargado', valor: grupo.encargado, ruta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
+      { etiqueta: 'Grupo', valor: grupo.grupo, ruta: 'M4 6h16v13H4zM8 6V4h8v2M4 11h16' },
+      { etiqueta: 'Aula', valor: grupo.aula, ruta: 'M3 21h18M5 21V7l7-4 7 4v14M10 21v-6h4v6' },
+      { etiqueta: 'Horario', valor: grupo.horario, ruta: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2' },
+      { etiqueta: 'Cupo', valor: grupo.cupo, ruta: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9' }
     ];
   }
 
   get porcentajeCupo(): number {
-    const [ocupado, total] = this.grupo.cupo.split('/');
+    const [ocupado, total] = this.grupo().cupo.split('/');
     const totalNumero = parseInt(total, 10);
     return totalNumero > 0 ? Math.min(100, Math.round((Number(ocupado) / totalNumero) * 100)) : 0;
   }
 
   descargarHorario(): void {
-    this.descargando = true;
+    this.descargando.set(true);
     const blob = this.crearPdf();
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement('a');
@@ -76,12 +77,12 @@ export class MiGrupo {
     enlace.click();
 
     setTimeout(() => URL.revokeObjectURL(url), 0);
-    this.mensaje = 'Horario descargado correctamente.';
-    this.descargando = false;
+    this.mensaje.set('Horario descargado correctamente.');
+    this.descargando.set(false);
   }
 
   private cargar(): void {
-    this.cargando = true;
+    this.cargando.set(true);
 
     forkJoin([
       this.auth.perfil('alumno'),
@@ -91,7 +92,7 @@ export class MiGrupo {
       this.datos.listarHorarios(),
       this.datos.listarUsuarios(),
     ])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, inscripciones, grupos, actividades, horarios, usuarios]) => {
           const inscripcion = inscripciones.find(
@@ -100,7 +101,7 @@ export class MiGrupo {
           const grupo = grupos.find((item) => item.idGrupo === inscripcion?.idGrupo);
 
           if (!inscripcion || !grupo) {
-            this.errorCarga = 'No tienes una inscripción activa. Inscríbete en una actividad para ver tu grupo.';
+            this.errorCarga.set('No tienes una inscripción activa. Inscríbete en una actividad para ver tu grupo.');
             return;
           }
 
@@ -111,19 +112,19 @@ export class MiGrupo {
             (item) => item.idGrupo === grupo.idGrupo && esInscripcionVigente(item.estatus)
           ).length;
 
-          this.inscrito = true;
-          this.errorCarga = '';
-          this.grupo = {
+          this.inscrito.set(true);
+          this.errorCarga.set('');
+          this.grupo.set({
             actividad: actividad?.nombre ?? 'Sin actividad',
             encargado: this.nombreCompleto(encargado),
             grupo: grupo.clave,
             aula: 'Por asignar',
             horario: this.textoHorario(horariosGrupo),
             cupo: `${cupoActual}/${grupo.cupoMaximo} estudiantes`
-          };
+          });
         },
         error: (error) => {
-          this.errorCarga = this.api.mensaje(error);
+          this.errorCarga.set(this.api.mensaje(error));
         },
       });
   }
@@ -157,14 +158,15 @@ export class MiGrupo {
   }
 
   private crearPdf(): Blob {
+    const grupo = this.grupo();
     const lineas = [
       'Horario de actividad complementaria',
-      `Actividad: ${this.grupo.actividad}`,
-      `Encargado: ${this.grupo.encargado}`,
-      `Grupo: ${this.grupo.grupo}`,
-      `Aula: ${this.grupo.aula}`,
-      `Horario: ${this.grupo.horario}`,
-      `Cupo: ${this.grupo.cupo}`
+      `Actividad: ${grupo.actividad}`,
+      `Encargado: ${grupo.encargado}`,
+      `Grupo: ${grupo.grupo}`,
+      `Aula: ${grupo.aula}`,
+      `Horario: ${grupo.horario}`,
+      `Cupo: ${grupo.cupo}`
     ].map((linea) => this.quitarAcentos(linea));
 
     const contenido = lineas.map((linea) => `(${this.escapePdf(linea)}) Tj`).join('\nT*\n');

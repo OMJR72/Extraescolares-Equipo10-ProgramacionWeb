@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
@@ -26,21 +26,21 @@ export class Foro {
   private readonly datos = inject(DatosService);
   private readonly api = inject(ApiService);
 
-  actividad = 'Sin actividad';
-  avisos: Aviso[] = [];
+  readonly actividad = signal('Sin actividad');
+  readonly avisos = signal<Aviso[]>([]);
 
   busqueda = '';
   autorSeleccionado = 'Todos';
   orden: 'recientes' | 'antiguos' = 'recientes';
-  cargando = true;
-  errorCarga = '';
+  readonly cargando = signal(true);
+  readonly errorCarga = signal('');
 
   constructor() {
     this.cargar();
   }
 
   get autores(): string[] {
-    return ['Todos', ...Array.from(new Set(this.avisos.map((aviso) => aviso.autor)))];
+    return ['Todos', ...Array.from(new Set(this.avisos().map((aviso) => aviso.autor)))];
   }
 
   get hayFiltros(): boolean {
@@ -49,7 +49,7 @@ export class Foro {
 
   get avisosFiltrados(): Aviso[] {
     const texto = this.busqueda.trim().toLowerCase();
-    const filtrados = this.avisos.filter((aviso) => {
+    const filtrados = this.avisos().filter((aviso) => {
       const coincideTexto = !texto || aviso.contenido.toLowerCase().includes(texto) || aviso.autor.toLowerCase().includes(texto);
       const coincideAutor = this.autorSeleccionado === 'Todos' || aviso.autor === this.autorSeleccionado;
       return coincideTexto && coincideAutor;
@@ -76,7 +76,7 @@ export class Foro {
 
   esReciente(aviso: Aviso): boolean {
     const fecha = this.fecha(aviso);
-    const fechas = this.avisos.map((item) => this.fecha(item)).filter((item) => !Number.isNaN(item));
+    const fechas = this.avisos().map((item) => this.fecha(item)).filter((item) => !Number.isNaN(item));
 
     return !Number.isNaN(fecha) && fechas.length > 0 && fecha === Math.max(...fechas);
   }
@@ -88,7 +88,7 @@ export class Foro {
   }
 
   private cargar(): void {
-    this.cargando = true;
+    this.cargando.set(true);
 
     forkJoin([
       this.auth.perfil('alumno'),
@@ -98,7 +98,7 @@ export class Foro {
       this.datos.listarGrupos(),
       this.datos.listarActividades(),
     ])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, inscripciones, mensajes, usuarios, grupos, actividades]) => {
           const inscripcion = inscripciones.find(
@@ -107,27 +107,27 @@ export class Foro {
           const grupo = grupos.find((item) => item.idGrupo === inscripcion?.idGrupo);
 
           if (!inscripcion || !grupo) {
-            this.errorCarga = 'No tienes una inscripción activa, por lo que aún no hay un foro de grupo.';
+            this.errorCarga.set('No tienes una inscripción activa, por lo que aún no hay un foro de grupo.');
             return;
           }
 
-          this.actividad = actividades.find((item) => item.idActividad === grupo.idActividad)?.nombre ?? 'Sin actividad';
-          this.errorCarga = '';
-          this.avisos = mensajes
+          this.actividad.set(actividades.find((item) => item.idActividad === grupo.idActividad)?.nombre ?? 'Sin actividad');
+          this.errorCarga.set('');
+          this.avisos.set(mensajes
             .filter((mensaje) => mensaje.idGrupo === grupo.idGrupo)
             .map((mensaje) => ({
               autor: this.nombreCompleto(usuarios.find((item) => item.idUsuario === mensaje.idUsuario)),
               contenido: mensaje.contenido,
               fecha: this.formatearFecha(mensaje.fechaHora),
               fechaReal: mensaje.fechaHora,
-            }));
+            })));
 
           if (this.autorSeleccionado !== 'Todos' && !this.autores.includes(this.autorSeleccionado)) {
             this.autorSeleccionado = 'Todos';
           }
         },
         error: (error) => {
-          this.errorCarga = this.api.mensaje(error);
+          this.errorCarga.set(this.api.mensaje(error));
         },
       });
   }

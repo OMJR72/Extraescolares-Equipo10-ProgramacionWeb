@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnDestroy } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin, Observable, switchMap } from 'rxjs';
 import { ApiService } from '../../../core/api.service';
@@ -49,17 +49,17 @@ export class Actividades implements OnDestroy {
 
   searchTerm = '';
   currentPage = 1;
-  actividadPendiente: ActividadItem | null = null;
+  readonly actividadPendiente = signal<ActividadItem | null>(null);
 
   filtroCarrera = '';
   filtroEstado: FiltroEstado = '';
   filtroDia = '';
   ordenColumna: keyof ActividadItem | '' = '';
   ordenAscendente = true;
-  cargando = false;
-  cancelacionPendiente: ActividadItem | null = null;
-  modalCerrando = false;
-  toasts: Aviso[] = [];
+  readonly cargando = signal(false);
+  readonly cancelacionPendiente = signal<ActividadItem | null>(null);
+  readonly modalCerrando = signal(false);
+  readonly toasts = signal<Aviso[]>([]);
 
   readonly diasSemana = DIAS.slice(1);
   readonly opcionesEstado: { valor: FiltroEstado; etiqueta: string }[] = [
@@ -73,14 +73,14 @@ export class Actividades implements OnDestroy {
   private siguienteAviso = 1;
   private timersAviso = new Set<ReturnType<typeof setTimeout>>();
 
-  actividades: ActividadItem[] = [];
+  readonly actividades = signal<ActividadItem[]>([]);
 
   constructor() {
     this.cargar();
   }
 
   get carreras(): string[] {
-    return Array.from(new Set(this.actividades.map((item) => item.carrera)));
+    return Array.from(new Set(this.actividades().map((item) => item.carrera)));
   }
 
   get hayFiltrosActivos(): boolean {
@@ -90,7 +90,7 @@ export class Actividades implements OnDestroy {
   get filteredActividades(): ActividadItem[] {
     const term = this.searchTerm.trim().toLowerCase();
 
-    const filtradas = this.actividades.filter((item) => {
+    const filtradas = this.actividades().filter((item) => {
       const coincideTexto = !term || [item.actividad, item.carrera, item.encargado, item.horario].some((value) =>
         value.toLowerCase().includes(term)
       );
@@ -153,7 +153,7 @@ export class Actividades implements OnDestroy {
   }
 
   get actividadInscrita(): ActividadItem | null {
-    return this.actividades.find((item) => item.estado === 'Inscrito') ?? null;
+    return this.actividades().find((item) => item.estado === 'Inscrito') ?? null;
   }
 
   onSearchChange(): void {
@@ -252,7 +252,7 @@ export class Actividades implements OnDestroy {
       return;
     }
 
-    this.actividadPendiente = actividad;
+    this.actividadPendiente.set(actividad);
     this.prepararModal();
   }
 
@@ -261,24 +261,24 @@ export class Actividades implements OnDestroy {
       return;
     }
 
-    this.cancelacionPendiente = actividad;
+    this.cancelacionPendiente.set(actividad);
     this.prepararModal();
   }
 
   cancelarCambio(): void {
-    if (!this.actividadPendiente || this.modalCerrando) {
+    if (!this.actividadPendiente() || this.modalCerrando()) {
       return;
     }
 
     this.cerrarModal(() => {
-      this.actividadPendiente = null;
+      this.actividadPendiente.set(null);
     });
   }
 
   confirmarCambio(): void {
-    const pendiente = this.actividadPendiente;
+    const pendiente = this.actividadPendiente();
 
-    if (!pendiente || this.modalCerrando) {
+    if (!pendiente || this.modalCerrando()) {
       return;
     }
 
@@ -297,25 +297,25 @@ export class Actividades implements OnDestroy {
   }
 
   cancelarCancelacion(): void {
-    if (!this.cancelacionPendiente || this.modalCerrando) {
+    if (!this.cancelacionPendiente() || this.modalCerrando()) {
       return;
     }
 
     this.cerrarModal(() => {
-      this.cancelacionPendiente = null;
+      this.cancelacionPendiente.set(null);
     });
   }
 
   confirmarCancelacion(): void {
-    const cancelada = this.cancelacionPendiente;
+    const cancelada = this.cancelacionPendiente();
 
-    if (!cancelada || this.modalCerrando) {
+    if (!cancelada || this.modalCerrando()) {
       return;
     }
 
     if (cancelada.idInscripcion == null) {
       this.cerrarModal(() => {
-        this.cancelacionPendiente = null;
+        this.cancelacionPendiente.set(null);
       });
       return;
     }
@@ -335,7 +335,7 @@ export class Actividades implements OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   mantenerFocoEnModal(event: KeyboardEvent): void {
-    if (event.key !== 'Tab' || (!this.actividadPendiente && !this.cancelacionPendiente)) {
+    if (event.key !== 'Tab' || (!this.actividadPendiente() && !this.cancelacionPendiente())) {
       return;
     }
 
@@ -378,7 +378,7 @@ export class Actividades implements OnDestroy {
 
   mostrarAviso(mensaje: string, tipo: TipoToast = 'exito'): void {
     const id = this.siguienteAviso++;
-    this.toasts.push({ id, mensaje, tipo });
+    this.toasts.update((avisos) => [...avisos, { id, mensaje, tipo }]);
 
     const timer = setTimeout(() => {
       this.cerrarAviso(id);
@@ -389,7 +389,7 @@ export class Actividades implements OnDestroy {
   }
 
   cerrarAviso(id: number): void {
-    this.toasts = this.toasts.filter((aviso) => aviso.id !== id);
+    this.toasts.update((avisos) => avisos.filter((aviso) => aviso.id !== id));
   }
 
   ngOnDestroy(): void {
@@ -398,7 +398,7 @@ export class Actividades implements OnDestroy {
   }
 
   private cargar(): void {
-    this.cargando = true;
+    this.cargando.set(true);
 
     forkJoin([
       this.auth.perfil('alumno'),
@@ -408,11 +408,11 @@ export class Actividades implements OnDestroy {
       this.datos.listarUsuarios(),
       this.datos.listarHorarios(),
     ])
-      .pipe(finalize(() => (this.cargando = false)))
+      .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ([usuario, actividades, grupos, inscripciones, usuarios, horarios]) => {
           this.idUsuario = usuario.idUsuario;
-          this.actividades = grupos.map((grupo) => {
+          this.actividades.set(grupos.map((grupo) => {
             const actividad = actividades.find((item) => item.id === grupo.idActividad);
             const inscripcionesGrupo = inscripciones.filter(
               (item) => item.idGrupo === grupo.id && esInscripcionVigente(item.estatus)
@@ -441,14 +441,14 @@ export class Actividades implements OnDestroy {
               horario: this.textoHorario(horarios.filter((item) => item.idGrupo === grupo.id)),
               estado,
             };
-          });
+          }));
 
           if (this.currentPage > this.totalPages) {
             this.currentPage = this.totalPages;
           }
         },
         error: (error) => {
-          this.actividades = [];
+          this.actividades.set([]);
           this.mostrarAviso(this.api.mensaje(error), 'error');
         },
       });
@@ -471,8 +471,8 @@ export class Actividades implements OnDestroy {
       .pipe(
         finalize(() => {
           this.cerrarModal(() => {
-            this.actividadPendiente = null;
-            this.cancelacionPendiente = null;
+            this.actividadPendiente.set(null);
+            this.cancelacionPendiente.set(null);
           });
           this.cargar();
         })
@@ -548,10 +548,10 @@ export class Actividades implements OnDestroy {
   }
 
   private cerrarModal(alTerminar: () => void): void {
-    this.modalCerrando = true;
+    this.modalCerrando.set(true);
     setTimeout(() => {
       alTerminar();
-      this.modalCerrando = false;
+      this.modalCerrando.set(false);
     }, 160);
   }
 }

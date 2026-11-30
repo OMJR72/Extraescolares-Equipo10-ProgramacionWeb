@@ -6,11 +6,11 @@
 
   <section class="banner ui-card" aria-labelledby="banner-titulo">
     <div>
-      <span [class]="bannerEtiqueta === 'Inscripción activa' ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
-        {{ bannerEtiqueta }}
+      <span [class]="bannerEtiqueta() === 'Inscripción activa' ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
+        {{ bannerEtiqueta() }}
       </span>
-      <h2 id="banner-titulo">{{ bannerTitulo }}</h2>
-      <p>{{ bannerTexto }}</p>
+      <h2 id="banner-titulo">{{ bannerTitulo() }}</h2>
+      <p>{{ bannerTexto() }}</p>
       <div class="banner-acciones">
         <a class="ui-btn ui-btn--primary" routerLink="/alumno/actividades">Ver actividades</a>
         <a class="ui-btn ui-btn--secondary" routerLink="/alumno/mi-grupo">Ir a mi grupo</a>
@@ -23,8 +23,8 @@
   </section>
 
   <h2 class="seccion-titulo">Mi resumen</h2>
-  <div class="resumen" [attr.aria-busy]="cargando">
-    <article *ngFor="let tarjeta of tarjetas" [class]="'tarjeta ui-card tarjeta--' + tarjeta.tono">
+  <div class="resumen" [attr.aria-busy]="cargando()">
+    <article *ngFor="let tarjeta of tarjetas()" [class]="'tarjeta ui-card tarjeta--' + tarjeta.tono">
       <span class="tarjeta-icono" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path [attr.d]="tarjeta.ruta" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"

@@ -2,11 +2,23 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin, map, Observable, of, tap, throwError } from 'rxjs';
 import { ApiService } from './api.service';
-import { CLAVE_SESION_USUARIO, idUsuarioSesion, ROL_FRONT_POR_NOMBRE } from './constantes';
+import { CLAVE_SESION_USUARIO, idUsuarioSesion, ROLES, ROL_FRONT_POR_NOMBRE } from './constantes';
 import { MensajeApi, RolFront, UsuarioApi } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private static readonly NOMBRE_ROL_POR_ID: Record<number, string> = {
+    1: ROLES.ALUMNO,
+    2: ROLES.ENCARGADO,
+    3: ROLES.ADMINISTRADOR,
+  };
+
+  private static readonly NOMBRE_ROL_FRONT: Record<RolFront, string> = {
+    alumno: ROLES.ALUMNO,
+    encargado: ROLES.ENCARGADO,
+    administrador: ROLES.ADMINISTRADOR,
+  };
+
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
 
@@ -42,14 +54,18 @@ export class AuthService {
 
   perfil(rol: RolFront): Observable<UsuarioApi> {
     const actual = this.usuario();
-    if (!actual || this.rol() !== rol) {
-      return throwError(() => new Error('Tu sesión no corresponde al perfil solicitado.'));
+    const id = actual?.idUsuario ?? idUsuarioSesion();
+    if (!id) {
+      return throwError(() => new Error('No hay sesión activa.'));
     }
-    return this.api.get<UsuarioApi>(`usuarios/${actual.idUsuario}`).pipe(
+    return this.api.get<UsuarioApi>(`usuarios/${id}`).pipe(
       map((usuario) => ({
         ...usuario,
-        rol: actual.rol ?? usuario.rol,
-        foto: actual.foto ?? usuario.foto ?? null,
+        rol: usuario.rol
+          ?? AuthService.NOMBRE_ROL_POR_ID[usuario.idRol ?? 0]
+          ?? AuthService.NOMBRE_ROL_FRONT[rol]
+          ?? actual?.rol,
+        foto: actual?.foto ?? usuario.foto ?? null,
       })),
       tap((usuario) => this.guardar(usuario))
     );

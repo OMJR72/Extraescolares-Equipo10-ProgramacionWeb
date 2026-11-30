@@ -4,13 +4,13 @@
     <p>Información de la actividad complementaria en la que estás inscrito.</p>
   </header>
 
-  <div class="grupo-card ui-card" [attr.aria-busy]="cargando">
+  <div class="grupo-card ui-card" [attr.aria-busy]="cargando()">
     <div class="activity-banner">
       <div>
-        <span [class]="inscrito ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
-          {{ inscrito ? 'Actividad inscrita' : 'Sin inscripción' }}
+        <span [class]="inscrito() ? 'ui-badge ui-badge--success' : 'ui-badge ui-badge--info'">
+          {{ inscrito() ? 'Actividad inscrita' : 'Sin inscripción' }}
         </span>
-        <h2>{{ grupo.actividad }}</h2>
+        <h2>{{ grupo().actividad }}</h2>
       </div>
       <div class="banner-icono" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -23,7 +23,7 @@
     <div class="cupo">
       <div class="cupo-cabecera">
         <span>Ocupación del grupo</span>
-        <strong>{{ grupo.cupo }}</strong>
+        <strong>{{ grupo().cupo }}</strong>
       </div>
       <div class="cupo-track" role="progressbar" [attr.aria-valuenow]="porcentajeCupo" aria-valuemin="0" aria-valuemax="100">
         <span class="cupo-barra" [style.width.%]="porcentajeCupo"></span>
@@ -44,20 +44,20 @@
     </dl>
 
     <div class="acciones">
-      <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
-      <button type="button" class="ui-btn ui-btn--primary" (click)="descargarHorario()" [disabled]="descargando">
+      <p *ngIf="errorCarga()" class="ui-badge ui-badge--error" role="alert">{{ errorCarga() }}</p>
+      <button type="button" class="ui-btn ui-btn--primary" (click)="descargarHorario()" [disabled]="descargando()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        {{ descargando ? 'Preparando horario…' : 'Descargar horario en PDF' }}
+        {{ descargando() ? 'Preparando horario…' : 'Descargar horario en PDF' }}
       </button>
-      <p *ngIf="mensaje" class="mensaje ui-badge ui-badge--success" role="status" aria-live="polite">
+      <p *ngIf="mensaje()" class="mensaje ui-badge ui-badge--success" role="status" aria-live="polite">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" />
         </svg>
-        {{ mensaje }}
+        {{ mensaje() }}
       </p>
     </div>
   </div>

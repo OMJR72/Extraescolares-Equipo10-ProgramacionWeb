@@ -1,10 +1,10 @@
-<section class="page" [attr.aria-busy]="cargando">
+<section class="page" [attr.aria-busy]="cargando()">
   <header class="foro-header">
     <div>
       <span class="foro-etiqueta">Foro de la actividad</span>
-      <h1>{{ actividad }}</h1>
+      <h1>{{ actividad() }}</h1>
       <p class="foro-subtitulo">Avisos y novedades para todos los integrantes del grupo.</p>
-      <p *ngIf="errorCarga" class="ui-badge ui-badge--error" role="alert">{{ errorCarga }}</p>
+      <p *ngIf="errorCarga()" class="ui-badge ui-badge--error" role="alert">{{ errorCarga() }}</p>
     </div>
     <span class="ui-badge ui-badge--success"><span class="punto"></span> Activo</span>
   </header>
