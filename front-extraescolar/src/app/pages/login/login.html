@@ -80,7 +80,7 @@
         }
 
         <button class="ui-btn ui-btn--primary acceso__entrar" type="submit" [disabled]="cargando">
-          {{ cargando ? 'Ingresando...' : 'Ingresar' }}
+          {{ cargando() ? 'Ingresando...' : 'Ingresar' }}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </form>
