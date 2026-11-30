@@ -59,7 +59,11 @@ body {
   font-family: var(--font-family);
   -webkit-font-smoothing: antialiased;
 }
-
+/* Después de la regla body { ... } */
+img {
+  max-width: 100%;
+  height: auto;
+}
 h1,
 h2,
 h3,
@@ -489,7 +493,9 @@ button:disabled {
   to { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
 
-.ui-vacio {
+/* Reemplaza el bloque .ui-vacio existente por este: */
+.ui-vacio,
+.ui-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -499,19 +505,22 @@ button:disabled {
   color: var(--color-text-secondary);
 }
 
-.ui-vacio svg {
+.ui-vacio svg,
+.ui-empty svg {
   width: 48px;
   height: 48px;
   color: var(--color-primary);
 }
 
-.ui-vacio h2 {
+.ui-vacio h2,
+.ui-empty h2 {
   margin: 0;
   color: var(--color-text);
   font-size: 19px;
 }
 
-.ui-vacio p {
+.ui-vacio p,
+.ui-empty p {
   margin: 0 0 var(--space-2);
   font-size: 15px;
 }
